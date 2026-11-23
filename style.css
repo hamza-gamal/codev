@@ -33,14 +33,114 @@ body {
   min-height: 100vh;
 }
 
+/* Pure SVG Path-Morphing Intro: CODEV -> CV -> </> (zero image swap) */
+.codev-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #07080c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.codev-intro.intro-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-svg {
+  width: min(420px, 86vw);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.25));
+}
+
+.intro-ode-group {
+  transform-origin: 200px 60px;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.intro-c-path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  d: path("M 96 34 C 76 22, 52 28, 52 60 C 52 92, 76 98, 96 86");
+  transition:
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    d 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.intro-v-path {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  d: path("M 304 30 L 332 90 L 360 30");
+  transition:
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 0.45s ease,
+    d 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.intro-slash-path {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
+}
+
+/* Step 1: ODE collapses, C and V glide inward into CV */
+.codev-intro.step-cv .intro-ode-group {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+.codev-intro.step-cv .intro-c-path {
+  transform: translateX(100px);
+}
+
+.codev-intro.step-cv .intro-v-path {
+  transform: translateX(-100px);
+}
+
+/* Step 2: C bends smoothly into <, V bends smoothly into >, / draws in center */
+.codev-intro.step-morph .intro-c-path {
+  transform: translateX(0);
+  d: path("M 190 28 C 174 44, 158 60, 158 60 C 158 60, 174 76, 190 92");
+}
+
+.codev-intro.step-morph .intro-v-path {
+  transform: translateX(0);
+  stroke: #ffffff;
+  d: path("M 230 28 L 262 60 L 230 92");
+}
+
+.codev-intro.step-morph .intro-slash-path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
 .bg-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 85% 25%, rgba(239, 68, 68, 0.1) 0%, transparent 40%);
+    linear-gradient(180deg, rgba(7, 8, 12, 0.48) 0%, rgba(7, 8, 12, 0.65) 60%, rgba(7, 8, 12, 0.86) 100%),
+    radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.14) 0%, transparent 45%),
+    url('./hq-bg.jpg') center center / 100% 100% no-repeat;
 }
 
 .container {
@@ -79,6 +179,15 @@ body {
 .brand img {
   width: 36px;
   height: 36px;
+}
+
+.brand .brand-wordmark {
+  height: 52px;
+  width: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
 }
 
 .brand-name {

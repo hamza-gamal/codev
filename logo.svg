@@ -1,17 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="cCircle" x1="4" y1="4" x2="60" y2="116" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bracketWhite" x1="6" y1="20" x2="114" y2="100" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
     </linearGradient>
-    <linearGradient id="dCircle" x1="60" y1="4" x2="116" y2="116" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ff5e5e"/>
+    <linearGradient id="slashRed" x1="42" y1="12" x2="78" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff5252"/>
       <stop offset="55%" stop-color="#ef4444"/>
       <stop offset="100%" stop-color="#b91c1c"/>
     </linearGradient>
   </defs>
-  <!-- Exact Left Half (56px): White C meeting at dead-center x=60 -->
-  <path d="M60 4 A56 56 0 0 0 60 116 L60 92 A32 32 0 0 1 60 28 Z" fill="url(#cCircle)"/>
-  <!-- Exact Right Half (56px): Crimson D meeting at dead-center x=60 -->
-  <path fill-rule="evenodd" clip-rule="evenodd" d="M60 4 A56 56 0 0 1 60 116 Z M78 33.54 A32 32 0 0 1 78 86.46 Z" fill="url(#dCircle)"/>
+  <!-- Left Bracket < -->
+  <path d="M40 28L10 60L40 92" stroke="url(#bracketWhite)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bold Tilted Crimson Slash / -->
+  <path d="M68 18L52 102" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round"/>
+  <!-- Right Bracket > -->
+  <path d="M80 28L110 60L80 92" stroke="url(#bracketWhite)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

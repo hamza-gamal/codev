@@ -8,13 +8,30 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <div class="codev-intro" id="codevIntro">
+    <svg class="intro-svg" viewBox="0 0 420 120" fill="none" aria-label="CODEV Intro">
+      <!-- Left letter C -> morphs directly into < -->
+      <path class="intro-c-path" d="M 96 34 C 76 22, 52 28, 52 60 C 52 92, 76 98, 96 86" />
+      <!-- Middle letters O D E -> fade & collapse -->
+      <g class="intro-ode-group">
+        <rect x="114" y="30" width="46" height="60" rx="18" stroke="#ffffff" stroke-width="11" />
+        <path d="M 178 30 H 200 C 216 30 226 42 226 60 C 226 78 216 90 200 90 H 178 Z" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" />
+        <path d="M 244 30 H 286" stroke="#ef4444" stroke-width="11" stroke-linecap="round" />
+        <path d="M 280 59 H 244 V 90 H 286" stroke="#ef4444" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <!-- Center crimson slash / -> draws in smoothly -->
+      <path class="intro-slash-path" d="M 218 22 L 202 98" />
+      <!-- Right letter V -> morphs directly into > -->
+      <path class="intro-v-path" d="M 304 30 L 332 90 L 360 30" />
+    </svg>
+  </div>
+
   <div class="bg-glow"></div>
 
   <div class="container">
     <nav class="navbar">
       <a href="./" class="brand">
-        <img src="./logo.svg" alt="Codev Logo" />
-        <span class="brand-name">CO<span>D</span>EV</span>
+        <img src="./brand-logo.png" alt="CODEV" class="brand-wordmark" />
       </a>
 
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>

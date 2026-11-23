@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" fill="none">
+  <defs>
+    <linearGradient id="whiteMetal" x1="0" y1="10" x2="0" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="redAccent" x1="0" y1="10" x2="0" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff4d4d"/>
+      <stop offset="55%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+
+  <!-- </> Icon Mark (sharp geometric brackets + tilted crimson slash) -->
+  <path d="M32 16L8 40L32 64" stroke="url(#whiteMetal)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 10L39 70" stroke="url(#redAccent)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M60 16L84 40L60 64" stroke="url(#whiteMetal)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- C (Sleek Wide Tech C, White) -->
+  <path d="M148 24C144 19 137 16 127 16C113 16 104 26 104 40C104 54 113 64 127 64C137 64 144 61 148 56" stroke="url(#whiteMetal)" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- O (Wide Rounded Tech O, White) -->
+  <rect x="161" y="16" width="48" height="48" rx="16" stroke="url(#whiteMetal)" stroke-width="10"/>
+
+  <!-- D (Sleek Tech D, White) -->
+  <path d="M224 16H246C260 16 270 26 270 40C270 54 260 64 246 64H224V16Z" stroke="url(#whiteMetal)" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- E (Exact Building Style: Top bar detached, Middle & Bottom bars connected on left, Crimson) -->
+  <path d="M286 16H330" stroke="url(#redAccent)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M324 39H286V64H330" stroke="url(#redAccent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- V (Sleek Wide Tech V, Crimson) -->
+  <path d="M342 16L366 64L390 16" stroke="url(#redAccent)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

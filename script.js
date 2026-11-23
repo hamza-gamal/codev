@@ -1,3 +1,11 @@
+// Pure SVG Path-Morphing Intro: CODEV -> CV -> </>
+const codevIntro = document.getElementById('codevIntro');
+if (codevIntro) {
+  setTimeout(() => codevIntro.classList.add('step-cv'), 420);
+  setTimeout(() => codevIntro.classList.add('step-morph'), 950);
+  setTimeout(() => codevIntro.classList.add('intro-done'), 1850);
+}
+
 const menuToggle = document.getElementById('menuToggle');
 const navLinks = document.getElementById('navLinks');
 
