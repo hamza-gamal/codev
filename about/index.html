@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,41 +16,88 @@
         <img src="../brand-logo.png" alt="CODEV" class="brand-wordmark" />
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
-
       <ul class="nav-links" id="navLinks">
-        <li><a href="../">Home</a></li>
-        <li><a href="../#products">Products</a></li>
-        <li><a href="../#services">Services</a></li>
-        <li><a href="./" class="active">About</a></li>
-        <li><a href="../#contact" class="nav-cta">Back to Studio</a></li>
+        <li><a href="../" data-i18n="navHome">Home</a></li>
+        <li><a href="../#products" data-i18n="navProducts">Products</a></li>
+        <li><a href="../#services" data-i18n="navServices">Services</a></li>
+        <li><a href="../#network" data-i18n="navNetwork">Network</a></li>
+        <li><a href="./" class="active" data-i18n="navAbout">About</a></li>
+        <li><a href="../#contact" class="nav-cta" data-i18n="navBackToStudio">Back to Studio</a></li>
       </ul>
+
+      <div class="nav-right">
+        <div class="nav-prefs">
+          <button type="button" class="pref-icon-btn" id="siteThemeToggle" aria-label="Switch to Light Mode" title="Switch to Light Mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="2.2" x2="12" y2="4.4" />
+                <line x1="12" y1="19.6" x2="12" y2="21.8" />
+                <line x1="2.2" y1="12" x2="4.4" y2="12" />
+                <line x1="19.6" y1="12" x2="21.8" y2="12" />
+                <line x1="5.07" y1="5.07" x2="6.63" y2="6.63" />
+                <line x1="17.37" y1="17.37" x2="18.93" y2="18.93" />
+                <line x1="18.93" y1="5.07" x2="17.37" y2="6.63" />
+                <line x1="6.63" y1="17.37" x2="5.07" y2="18.93" />
+              </g>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
+            </svg>
+          </button>
+
+          <div class="lang-dropdown" id="langDropdown">
+            <button type="button" class="lang-dropdown-btn" id="siteLangToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language">
+              <svg class="lang-badge-icon" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="23" height="17" rx="3.5" fill="currentColor" fill-opacity="0.92"/>
+                <path d="M4.2 13L6.6 5.2H8.1L10.5 13H9L8.4 11H6.2L5.6 13H4.2ZM6.6 9.7H8L7.3 7.1L6.6 9.7Z" fill="var(--bg)"/>
+                <path d="M12.5 6.4H19.5V7.7H17.8C17.4 9.2 16.6 10.5 15.6 11.4C16.5 12 17.6 12.4 18.8 12.6L18.2 13.9C16.8 13.6 15.6 13.1 14.6 12.3C13.7 13 12.7 13.5 11.6 13.9L11 12.6C12 12.3 12.9 11.9 13.6 11.3C12.9 10.5 12.4 9.5 12 8.4H13.4C13.7 9.2 14.1 9.9 14.6 10.5C15.4 9.8 16 8.8 16.3 7.7H12.5V6.4ZM15.2 4.3H16.6V5.8H15.2V4.3Z" fill="var(--bg)"/>
+              </svg>
+              <span id="currentLangLabel">English</span>
+              <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="lang-dropdown-menu" id="langDropdownMenu" role="listbox" hidden>
+              <button type="button" class="lang-option active" role="option" data-lang-choice="en">
+                <span class="lang-code">US</span>
+                <span>English</span>
+              </button>
+              <button type="button" class="lang-option" role="option" data-lang-choice="ar">
+                <span class="lang-code">EG</span>
+                <span>العربية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+      </div>
     </nav>
 
     <header class="hero">
       <div class="pill-badge">
         <span class="pill-dot"></span>
-        ABOUT CODEV • STUDIO &amp; VISION
+        <span data-i18n="aboutBadge">ABOUT CODEV • STUDIO &amp; VISION</span>
       </div>
       <h1>
-        Code Meets <span class="highlight">Vision</span>
+        <span data-i18n="aboutTitleBefore">Code Meets </span><span class="highlight" data-i18n="aboutTitleHighlight">Vision</span>
       </h1>
-      <p>
+      <p data-i18n="aboutDesc">
         Codev (Coder + Developer) is a digital product studio founded by Hamza Gamal (HG),
         dedicated to building practical, fast, and thoughtfully designed tools that run
         effortlessly in any browser.
       </p>
       <div class="hero-actions">
-        <a href="../#products" class="btn btn-primary">Explore Our Apps</a>
-        <a href="https://hamza-gamal.github.io/" target="_blank" class="btn btn-secondary">Founder Portfolio (HG)</a>
+        <a href="../#products" class="btn btn-primary" data-i18n="aboutExploreApps">Explore Our Apps</a>
+        <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="aboutFounderPortfolio">Founder Portfolio (HG)</a>
       </div>
     </header>
 
     <section class="section">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Our Core Principles</h2>
-          <p class="section-sub">How every Codev product is designed and built.</p>
+          <h2 class="section-title" data-i18n="aboutPrinciplesTitle">Our Core Principles</h2>
+          <p class="section-sub" data-i18n="aboutPrinciplesSub">How every Codev product is designed and built.</p>
         </div>
       </div>
 
@@ -58,43 +105,49 @@
         <div class="card">
           <div>
             <div class="card-icon">01</div>
-            <h3>Purpose Over Hype</h3>
-            <p>Every tool we ship solves a real everyday problem—organizing tables, capturing private notes, or reading cleanly.</p>
+            <h3 data-i18n="aboutP1Title">Purpose Over Hype</h3>
+            <p data-i18n="aboutP1Desc">Every tool we ship solves a real everyday problem—organizing tables, capturing private notes, or reading cleanly.</p>
           </div>
         </div>
         <div class="card">
           <div>
             <div class="card-icon">02</div>
-            <h3>Privacy &amp; Speed</h3>
-            <p>Instant load times, offline-first storage where possible, and zero unnecessary friction for users.</p>
+            <h3 data-i18n="aboutP2Title">Privacy &amp; Speed</h3>
+            <p data-i18n="aboutP2Desc">Instant load times, offline-first storage where possible, and zero unnecessary friction for users.</p>
           </div>
         </div>
         <div class="card">
           <div>
             <div class="card-icon">03</div>
-            <h3>Crafted UI</h3>
-            <p>Clean typography, balanced dark-luxury aesthetics, and responsive layouts across desktop and mobile.</p>
+            <h3 data-i18n="aboutP3Title">Crafted UI</h3>
+            <p data-i18n="aboutP3Desc">Clean typography, balanced dark/light aesthetics, and responsive layouts across desktop and mobile.</p>
           </div>
         </div>
       </div>
     </section>
 
     <section class="cta-banner">
-      <h2>Founded by Hamza Gamal (HG)</h2>
-      <p>
+      <h2 data-i18n="aboutFounderTitle">Founded by Hamza Gamal (HG)</h2>
+      <p data-i18n="aboutFounderDesc">
         Frontend Developer &amp; Product Builder. Codev brings together all apps,
         experiments, and future software products under one unified roof.
       </p>
-      <a href="../" class="btn btn-primary">← Back to Codev Home</a>
+      <div class="hero-actions">
+        <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="founderPortfolioCta">Visit HG Portfolio ↗</a>
+        <a href="../" class="btn btn-secondary" data-i18n="aboutBackHome">← Back to Codev Home</a>
+      </div>
     </section>
 
     <footer>
       <div class="footer-inner">
-        <span>© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
+        <span data-i18n="footerCopy">© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
         <div class="footer-links">
-          <a href="../">Home</a>
-          <a href="./">About</a>
-          <a href="https://github.com/hamza-gamal" target="_blank">GitHub</a>
+          <a href="../" data-i18n="navHome">Home</a>
+          <a href="../#network" data-i18n="navNetwork">Network</a>
+          <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="footerPortfolio">HG Portfolio</a>
+          <a href="./" data-i18n="navAbout">About</a>
+          <a href="../admin/" data-i18n="footerAdmin">Admin</a>
+          <a href="https://github.com/hamza-gamal" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </footer>

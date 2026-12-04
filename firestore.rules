@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Admin membership is managed strictly from the Firebase Console (never writable by clients).
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false;
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 160
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+    }
+
+    function isOptionalHttpUrl(val) {
+      return val is string
+        && (val.size() == 0 || (val.size() <= 500 && val.matches('^https?://.+')));
+    }
+
+    function isOptionalPhoto(val) {
+      return val is string
+        && (
+          val.size() == 0
+          || (val.size() <= 500 && val.matches('^https://.+'))
+          || (val.size() <= 145000 && val.matches('^data:image/(jpeg|png|webp);base64,.+'))
+        );
+    }
+
+    // 1) Admins registry — users can only check their own admin doc; NO client writes allowed.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // 2) Public CODEV Network members — hidden members are readable ONLY by admins.
+    // Private emails are NEVER stored in this collection.
+    match /members/{memberId} {
+      allow read: if resource.data.isVisible == true || isAdmin();
+      allow create, update: if isAdmin()
+        && isNonEmptyString(request.resource.data.fullName, 2, 100)
+        && isNonEmptyString(request.resource.data.specialty, 2, 120)
+        && request.resource.data.memberType in ['official_team', 'independent_collaborator']
+        && request.resource.data.isVisible is bool
+        && isOptionalString(request.resource.data.bio, 500)
+        && isOptionalPhoto(request.resource.data.photoUrl)
+        && isOptionalHttpUrl(request.resource.data.portfolioUrl)
+        && isOptionalHttpUrl(request.resource.data.githubUrl)
+        && isOptionalHttpUrl(request.resource.data.linkedinUrl)
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() <= 15
+        && (
+          request.resource.data.rating == null
+          || (
+            request.resource.data.rating is number
+            && request.resource.data.rating >= 1
+            && request.resource.data.rating <= 5
+          )
+        )
+        && !('email' in request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 3) Private member contact info (admin only)
+    match /member_contacts/{memberId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 4) Pending / Reviewed Applications — strictly PRIVATE.
+    // Public visitors may ONLY create a new 'pending' application with validated fields.
+    match /applications/{applicationId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+          'fullName', 'email', 'specialty', 'photoUrl', 'skills',
+          'bio', 'portfolioUrl', 'githubUrl', 'linkedinUrl', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'pending'
+        && isNonEmptyString(request.resource.data.fullName, 2, 100)
+        && isValidEmail(request.resource.data.email)
+        && isNonEmptyString(request.resource.data.specialty, 2, 120)
+        && isOptionalPhoto(request.resource.data.photoUrl)
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() <= 15
+        && isOptionalString(request.resource.data.bio, 500)
+        && isOptionalHttpUrl(request.resource.data.portfolioUrl)
+        && isOptionalHttpUrl(request.resource.data.githubUrl)
+        && isOptionalHttpUrl(request.resource.data.linkedinUrl);
+    }
+
+    // 5) Member Contact Requests — public create-only, strictly admin read/manage.
+    match /contact_requests/{requestId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+          'memberId', 'memberName', 'senderName', 'senderEmail', 'message', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'new'
+        && isNonEmptyString(request.resource.data.memberId, 1, 128)
+        && isNonEmptyString(request.resource.data.memberName, 2, 100)
+        && isNonEmptyString(request.resource.data.senderName, 2, 100)
+        && isValidEmail(request.resource.data.senderEmail)
+        && isNonEmptyString(request.resource.data.message, 10, 1500);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

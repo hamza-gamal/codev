@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODEV Admin — Network &amp; Applications Dashboard</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="../logo.svg" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="container admin-container" data-i18n-scope>
+    <nav class="navbar admin-navbar">
+      <a href="../" class="brand">
+        <img src="../brand-logo.png" alt="CODEV" class="brand-wordmark" />
+        <span class="admin-pill">ADMIN</span>
+      </a>
+
+      <div class="admin-nav-actions">
+        <span id="adminUserEmail" class="admin-user-email" hidden></span>
+        <button type="button" class="pref-icon-btn" id="siteThemeToggle" aria-label="Switch to Light Mode" title="Switch to Light Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="12" y1="2.2" x2="12" y2="4.4" />
+              <line x1="12" y1="19.6" x2="12" y2="21.8" />
+              <line x1="2.2" y1="12" x2="4.4" y2="12" />
+              <line x1="19.6" y1="12" x2="21.8" y2="12" />
+              <line x1="5.07" y1="5.07" x2="6.63" y2="6.63" />
+              <line x1="17.37" y1="17.37" x2="18.93" y2="18.93" />
+              <line x1="18.93" y1="5.07" x2="17.37" y2="6.63" />
+              <line x1="6.63" y1="17.37" x2="5.07" y2="18.93" />
+            </g>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
+          </svg>
+        </button>
+
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown-btn" id="siteLangToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language">
+            <svg class="lang-badge-icon" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="23" height="17" rx="3.5" fill="currentColor" fill-opacity="0.92"/>
+              <path d="M4.2 13L6.6 5.2H8.1L10.5 13H9L8.4 11H6.2L5.6 13H4.2ZM6.6 9.7H8L7.3 7.1L6.6 9.7Z" fill="var(--bg)"/>
+              <path d="M12.5 6.4H19.5V7.7H17.8C17.4 9.2 16.6 10.5 15.6 11.4C16.5 12 17.6 12.4 18.8 12.6L18.2 13.9C16.8 13.6 15.6 13.1 14.6 12.3C13.7 13 12.7 13.5 11.6 13.9L11 12.6C12 12.3 12.9 11.9 13.6 11.3C12.9 10.5 12.4 9.5 12 8.4H13.4C13.7 9.2 14.1 9.9 14.6 10.5C15.4 9.8 16 8.8 16.3 7.7H12.5V6.4ZM15.2 4.3H16.6V5.8H15.2V4.3Z" fill="var(--bg)"/>
+            </svg>
+            <span id="currentLangLabel">English</span>
+            <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="lang-dropdown-menu" id="langDropdownMenu" role="listbox" hidden>
+            <button type="button" class="lang-option active" role="option" data-lang-choice="en">
+              <span class="lang-code">US</span>
+              <span>English</span>
+            </button>
+            <button type="button" class="lang-option" role="option" data-lang-choice="ar">
+              <span class="lang-code">EG</span>
+              <span>العربية</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="../" class="btn btn-secondary btn-sm" data-i18n="backToSite">← Back to Website</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="signOutBtn" data-i18n="signOut" hidden>Sign Out</button>
+      </div>
+    </nav>
+
+    <!-- Loading Auth State -->
+    <section id="authLoadingView" class="admin-center-view">
+      <div class="admin-auth-card">
+        <div class="skeleton-line w-60" style="margin: 0 auto 14px;"></div>
+        <div class="skeleton-line w-40" style="margin: 0 auto;"></div>
+      </div>
+    </section>
+
+    <!-- Firebase Unconfigured State -->
+    <section id="unconfiguredView" class="admin-center-view" hidden>
+      <div class="admin-auth-card">
+        <div class="pill-badge"><span class="pill-dot"></span> FIREBASE SETUP</div>
+        <h1 data-i18n="unconfiguredTitle">Firebase Backend Setup Required</h1>
+        <p data-i18n="loginSetupReminder">
+          Configure js/firebase-config.js and register your Admin UID in Firestore (admins/{uid}). See FIREBASE_SETUP.md.
+        </p>
+        <div class="setup-code-box">
+          <code>js/firebase-config.js</code> · <code>firestore.rules</code> · <code>FIREBASE_SETUP.md</code>
+        </div>
+        <a href="../" class="btn btn-primary" data-i18n="backToSite">← Back to Website</a>
+      </div>
+    </section>
+
+    <!-- Admin Login Gate -->
+    <section id="loginView" class="admin-center-view" hidden>
+      <div class="admin-auth-card">
+        <div class="pill-badge"><span class="pill-dot"></span> CODEV NETWORK ADMIN</div>
+        <h1 data-i18n="loginTitle">Admin Sign In</h1>
+        <p data-i18n="loginSub">
+          Authorized CODEV administrators only. No default credentials are stored in this app.
+        </p>
+
+        <form id="adminLoginForm" class="codev-form" novalidate>
+          <div class="form-alert" id="loginAlert" role="alert" hidden></div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginEmail" data-i18n="loginEmail">Admin Email</label>
+            <input type="email" id="loginEmail" name="email" class="form-input" autocomplete="username" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword" data-i18n="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" class="form-input" autocomplete="current-password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;justify-content:center;" data-i18n="loginBtn">
+            Sign In Securely
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Authenticated Admin Dashboard -->
+    <main id="dashboardView" class="admin-dashboard" hidden>
+      <header class="admin-header">
+        <div>
+          <h1 class="section-title" data-i18n="adminTitle">CODEV Admin</h1>
+          <p class="section-sub" data-i18n="adminSubtitle">Network &amp; Applications Control Panel</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshDashboardBtn">↻ Refresh</button>
+          <button type="button" class="btn btn-primary btn-sm" id="addMemberBtn" data-i18n="addMemberBtn">+ Add Member</button>
+        </div>
+      </header>
+
+      <!-- Overview Stats -->
+      <section class="admin-stats-grid" aria-label="Dashboard statistics">
+        <div class="stat-card">
+          <div class="stat-num" id="statPending">0</div>
+          <div class="stat-label" data-i18n="statPending">Pending Applicants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statOfficial">0</div>
+          <div class="stat-label" data-i18n="statOfficial">Official CODEV Team</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statCollaborators">0</div>
+          <div class="stat-label" data-i18n="statCollaborators">Independent Collaborators</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statHidden">0</div>
+          <div class="stat-label" data-i18n="statHidden">Hidden Members</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statContacts">0</div>
+          <div class="stat-label" data-i18n="statContacts">New Messages</div>
+        </div>
+      </section>
+
+      <!-- Main Tabs -->
+      <div class="admin-tabs" id="adminMainTabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-tab="applications">
+          <span data-i18n="tabApplications">Applications</span>
+          <span class="tab-count" id="tabCountApps">0</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="members">
+          <span data-i18n="tabMembers">Members</span>
+          <span class="tab-count" id="tabCountMembers">0</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="contacts">
+          <span data-i18n="tabContacts">Contact Requests</span>
+          <span class="tab-count" id="tabCountContacts">0</span>
+        </button>
+      </div>
+
+      <!-- Applications Panel -->
+      <section id="panelApplications" class="admin-panel">
+        <div class="panel-toolbar">
+          <div class="filter-tabs" id="appStatusFilters">
+            <button type="button" class="filter-btn active" data-app-filter="pending" data-i18n="appFilterPending">Pending</button>
+            <button type="button" class="filter-btn" data-app-filter="approved" data-i18n="appFilterApproved">Approved</button>
+            <button type="button" class="filter-btn" data-app-filter="rejected" data-i18n="appFilterRejected">Rejected</button>
+            <button type="button" class="filter-btn" data-app-filter="all" data-i18n="appFilterAll">All</button>
+          </div>
+        </div>
+        <div id="applicationsList" class="admin-records-list"></div>
+      </section>
+
+      <!-- Members Panel -->
+      <section id="panelMembers" class="admin-panel" hidden>
+        <div class="panel-toolbar">
+          <div class="filter-tabs" id="memberFilters">
+            <button type="button" class="filter-btn active" data-member-filter="all" data-i18n="memberFilterAll">All Members</button>
+            <button type="button" class="filter-btn" data-member-filter="official_team" data-i18n="filterOfficial">Official CODEV Team</button>
+            <button type="button" class="filter-btn" data-member-filter="independent_collaborator" data-i18n="filterCollaborators">Independent Collaborators</button>
+            <button type="button" class="filter-btn" data-member-filter="visible" data-i18n="memberFilterVisible">Visible</button>
+            <button type="button" class="filter-btn" data-member-filter="hidden" data-i18n="memberFilterHidden">Hidden</button>
+          </div>
+          <input
+            type="search"
+            id="memberSearchInput"
+            class="form-input admin-search"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search by name, specialty, or skill..."
+          />
+        </div>
+        <div id="membersAdminList" class="admin-records-list"></div>
+      </section>
+
+      <!-- Contact Requests Panel -->
+      <section id="panelContacts" class="admin-panel" hidden>
+        <div id="contactsAdminList" class="admin-records-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Approve Application Modal -->
+  <div class="codev-modal" id="approveModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" data-close-modal="approveModal"></div>
+    <div class="codev-modal-dialog" data-i18n-scope>
+      <div class="codev-modal-header">
+        <div>
+          <h3 data-i18n="approveModalTitle">Approve Applicant</h3>
+          <p class="modal-subtitle" data-i18n="approveModalSub">
+            Choose the exact classification for this person. Do not assign Official CODEV Team unless they are an official team member.
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="approveModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="approveForm" class="codev-form" novalidate>
+        <div class="form-alert" id="approveFormAlert" role="alert" hidden></div>
+
+        <div class="form-group">
+          <label class="form-label" for="approveMemberType">
+            <span data-i18n="classificationLabel">Classification (Required)</span>
+            <span class="req-star">*</span>
+          </label>
+          <select id="approveMemberType" name="memberType" class="form-select" required>
+            <option value="independent_collaborator" data-i18n="roleCollaborator">Independent Collaborator</option>
+            <option value="official_team" data-i18n="roleOfficial">Official CODEV Team</option>
+          </select>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="approveFullName" data-i18n="fieldFullName">Full Name</label>
+            <input type="text" id="approveFullName" name="fullName" class="form-input" maxlength="100" required />
+            <span class="field-error" data-error-for="fullName"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="approveSpecialty" data-i18n="fieldSpecialty">Specialty / Role</label>
+            <input type="text" id="approveSpecialty" name="specialty" class="form-input" maxlength="120" required />
+            <span class="field-error" data-error-for="specialty"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="approveSkills" data-i18n="fieldSkills">Skills &amp; Experience (Optional)</label>
+          <input type="text" id="approveSkills" name="skills" class="form-input" />
+          <span class="field-error" data-error-for="skills"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="approveBio" data-i18n="fieldBio">Short Bio (Optional)</label>
+          <textarea id="approveBio" name="bio" class="form-textarea" rows="3" maxlength="500"></textarea>
+          <span class="field-error" data-error-for="bio"></span>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="approveAvailability" data-i18n="availabilityLabel">Availability (Optional)</label>
+            <select id="approveAvailability" name="availability" class="form-select">
+              <option value="" data-i18n="availNone">Not specified</option>
+              <option value="available" data-i18n="availAvailable">Available</option>
+              <option value="limited" data-i18n="availLimited">Limited Availability</option>
+              <option value="unavailable" data-i18n="availUnavailable">Unavailable</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="approveRating" data-i18n="ratingLabel">Verified Rating (Optional, 1–5)</label>
+            <input type="number" id="approveRating" name="rating" class="form-input" min="1" max="5" step="0.1" placeholder="—" />
+            <span class="field-hint" data-i18n="ratingHint">Leave blank if no real rating exists. Never enter fake ratings.</span>
+            <span class="field-error" data-error-for="rating"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="approveIsVisible" name="isVisible" checked />
+            <span data-i18n="visibilityLabel">Show publicly on website</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="approveAdminNote" data-i18n="adminNoteLabel">Internal Admin Note (Optional)</label>
+          <input type="text" id="approveAdminNote" name="adminNote" class="form-input" maxlength="500" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="approveModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="approveSubmitBtn" data-i18n="confirmApproveBtn">Approve &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reject Application Modal -->
+  <div class="codev-modal" id="rejectModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" data-close-modal="rejectModal"></div>
+    <div class="codev-modal-dialog codev-modal-sm" data-i18n-scope>
+      <div class="codev-modal-header">
+        <div>
+          <h3 data-i18n="rejectModalTitle">Reject Application</h3>
+          <p class="modal-subtitle" data-i18n="rejectModalSub">
+            This applicant will remain private and will NOT be added to CODEV Network.
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="rejectModal" aria-label="Close">×</button>
+      </div>
+      <form id="rejectForm" class="codev-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="rejectAdminNote" data-i18n="adminNoteLabel">Internal Admin Note (Optional)</label>
+          <textarea id="rejectAdminNote" name="adminNote" class="form-textarea" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="rejectModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="rejectSubmitBtn" data-i18n="confirmRejectBtn">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Member Modal -->
+  <div class="codev-modal" id="memberEditorModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" data-close-modal="memberEditorModal"></div>
+    <div class="codev-modal-dialog" data-i18n-scope>
+      <div class="codev-modal-header">
+        <div>
+          <h3 id="memberEditorTitle" data-i18n="editMemberTitle">Edit Member</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="memberEditorModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="memberEditorForm" class="codev-form" novalidate>
+        <div class="form-alert" id="memberEditorAlert" role="alert" hidden></div>
+
+        <div class="avatar-upload-row">
+          <img src="../assets/default-avatar.svg" alt="" class="avatar-preview" id="memberAvatarPreview" />
+          <div class="avatar-upload-controls">
+            <label class="form-label" data-i18n="fieldPhoto">Personal Photo (Optional)</label>
+            <div class="avatar-btn-group">
+              <label class="btn btn-secondary btn-sm" for="memberPhotoFile" data-i18n="fieldPhotoUpload">Upload Photo</label>
+              <input type="file" id="memberPhotoFile" accept="image/jpeg,image/png,image/webp" hidden />
+              <button type="button" class="btn btn-ghost btn-sm" id="memberPhotoRemove" data-i18n="fieldPhotoRemove" hidden>Remove Photo</button>
+            </div>
+            <input type="url" id="memberPhotoUrl" name="photoUrl" class="form-input form-input-sm" placeholder="https://..." />
+            <span class="field-error" data-error-for="photoUrl"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="memberFullName">
+              <span data-i18n="fieldFullName">Full Name</span>
+              <span class="req-star">*</span>
+            </label>
+            <input type="text" id="memberFullName" name="fullName" class="form-input" maxlength="100" required />
+            <span class="field-error" data-error-for="fullName"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberSpecialty">
+              <span data-i18n="fieldSpecialty">Specialty / Role</span>
+              <span class="req-star">*</span>
+            </label>
+            <input type="text" id="memberSpecialty" name="specialty" class="form-input" maxlength="120" required />
+            <span class="field-error" data-error-for="specialty"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="memberType" data-i18n="classificationLabel">Classification (Required)</label>
+            <select id="memberType" name="memberType" class="form-select">
+              <option value="independent_collaborator" data-i18n="roleCollaborator">Independent Collaborator</option>
+              <option value="official_team" data-i18n="roleOfficial">Official CODEV Team</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberAvailability" data-i18n="availabilityLabel">Availability (Optional)</label>
+            <select id="memberAvailability" name="availability" class="form-select">
+              <option value="" data-i18n="availNone">Not specified</option>
+              <option value="available" data-i18n="availAvailable">Available</option>
+              <option value="limited" data-i18n="availLimited">Limited Availability</option>
+              <option value="unavailable" data-i18n="availUnavailable">Unavailable</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="memberRating" data-i18n="ratingLabel">Verified Rating (Optional, 1–5)</label>
+            <input type="number" id="memberRating" name="rating" class="form-input" min="1" max="5" step="0.1" placeholder="—" />
+            <span class="field-hint" data-i18n="ratingHint">Leave blank if no real rating exists. Never enter fake ratings.</span>
+            <span class="field-error" data-error-for="rating"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberDisplayOrder" data-i18n="displayOrderLabel">Display Priority (Higher appears first)</label>
+            <input type="number" id="memberDisplayOrder" name="displayOrder" class="form-input" value="0" min="-999" max="9999" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="memberSkills" data-i18n="fieldSkills">Skills &amp; Experience (Optional)</label>
+          <input type="text" id="memberSkills" name="skills" class="form-input" />
+          <span class="field-error" data-error-for="skills"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="memberBio" data-i18n="fieldBio">Short Bio (Optional)</label>
+          <textarea id="memberBio" name="bio" class="form-textarea" rows="3" maxlength="500"></textarea>
+          <span class="field-error" data-error-for="bio"></span>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="memberPortfolio" data-i18n="fieldPortfolio">Portfolio URL</label>
+            <input type="url" id="memberPortfolio" name="portfolioUrl" class="form-input" placeholder="https://" />
+            <span class="field-error" data-error-for="portfolioUrl"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberGithub" data-i18n="fieldGithub">GitHub URL</label>
+            <input type="url" id="memberGithub" name="githubUrl" class="form-input" placeholder="https://github.com/..." />
+            <span class="field-error" data-error-for="githubUrl"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberLinkedin" data-i18n="fieldLinkedin">LinkedIn URL</label>
+            <input type="url" id="memberLinkedin" name="linkedinUrl" class="form-input" placeholder="https://linkedin.com/in/..." />
+            <span class="field-error" data-error-for="linkedinUrl"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="memberPrivateEmail" data-i18n="memberEmailOptional">Private Contact Email (Optional — admin only)</label>
+          <input type="email" id="memberPrivateEmail" name="privateEmail" class="form-input" maxlength="160" />
+          <span class="field-error" data-error-for="privateEmail"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="memberIsVisible" name="isVisible" checked />
+            <span data-i18n="visibilityLabel">Show publicly on website</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="memberEditorModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="memberEditorSubmitBtn" data-i18n="saveMemberBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="../js/admin-ui.js"></script>
+</body>
+</html>

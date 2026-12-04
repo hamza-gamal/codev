@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,63 +34,126 @@
         <img src="./brand-logo.png" alt="CODEV" class="brand-wordmark" />
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
-
       <ul class="nav-links" id="navLinks">
-        <li><a href="./" class="active">Home</a></li>
-        <li><a href="#products">Products</a></li>
-        <li><a href="#services">Services</a></li>
-        <li><a href="./about/">About</a></li>
-        <li><a href="#contact" class="nav-cta">Start a Project</a></li>
+        <li><a href="./" class="active" data-i18n="navHome">Home</a></li>
+        <li><a href="#products" data-i18n="navProducts">Products</a></li>
+        <li><a href="#services" data-i18n="navServices">Services</a></li>
+        <li><a href="#network" data-i18n="navNetwork">Network</a></li>
+        <li><a href="./about/" data-i18n="navAbout">About</a></li>
+        <li><a href="#contact" class="nav-cta" data-i18n="navStartProject">Start a Project</a></li>
       </ul>
+
+      <div class="nav-right">
+        <div class="nav-prefs">
+          <button type="button" class="pref-icon-btn" id="siteThemeToggle" aria-label="Switch to Light Mode" title="Switch to Light Mode">
+            <!-- Crisp filled Sun icon (Dark Mode -> switch to Light) -->
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="2.2" x2="12" y2="4.4" />
+                <line x1="12" y1="19.6" x2="12" y2="21.8" />
+                <line x1="2.2" y1="12" x2="4.4" y2="12" />
+                <line x1="19.6" y1="12" x2="21.8" y2="12" />
+                <line x1="5.07" y1="5.07" x2="6.63" y2="6.63" />
+                <line x1="17.37" y1="17.37" x2="18.93" y2="18.93" />
+                <line x1="18.93" y1="5.07" x2="17.37" y2="6.63" />
+                <line x1="6.63" y1="17.37" x2="5.07" y2="18.93" />
+              </g>
+            </svg>
+            <!-- Filled crescent moon (Light Mode -> switch to Dark) -->
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
+            </svg>
+          </button>
+
+          <div class="lang-dropdown" id="langDropdown">
+            <button type="button" class="lang-dropdown-btn" id="siteLangToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language">
+              <svg class="lang-badge-icon" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="23" height="17" rx="3.5" fill="currentColor" fill-opacity="0.92"/>
+                <path d="M4.2 13L6.6 5.2H8.1L10.5 13H9L8.4 11H6.2L5.6 13H4.2ZM6.6 9.7H8L7.3 7.1L6.6 9.7Z" fill="var(--bg)"/>
+                <path d="M12.5 6.4H19.5V7.7H17.8C17.4 9.2 16.6 10.5 15.6 11.4C16.5 12 17.6 12.4 18.8 12.6L18.2 13.9C16.8 13.6 15.6 13.1 14.6 12.3C13.7 13 12.7 13.5 11.6 13.9L11 12.6C12 12.3 12.9 11.9 13.6 11.3C12.9 10.5 12.4 9.5 12 8.4H13.4C13.7 9.2 14.1 9.9 14.6 10.5C15.4 9.8 16 8.8 16.3 7.7H12.5V6.4ZM15.2 4.3H16.6V5.8H15.2V4.3Z" fill="var(--bg)"/>
+              </svg>
+              <span id="currentLangLabel">English</span>
+              <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="lang-dropdown-menu" id="langDropdownMenu" role="listbox" hidden>
+              <button type="button" class="lang-option active" role="option" data-lang-choice="en">
+                <span class="lang-code">US</span>
+                <span>English</span>
+              </button>
+              <button type="button" class="lang-option" role="option" data-lang-choice="ar">
+                <span class="lang-code">EG</span>
+                <span>العربية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+      </div>
     </nav>
 
     <header class="hero">
       <div class="pill-badge">
         <span class="pill-dot"></span>
-        CODEV STUDIO • WEB APPS &amp; DIGITAL TOOLS
+        <span data-i18n="heroBadge">CODEV STUDIO • WEB APPS &amp; DIGITAL TOOLS</span>
       </div>
       <h1>
-        Building Fast &amp; <span class="highlight">Modern</span><br />
-        Digital Products
+        <span data-i18n="heroTitleBefore">Building Fast &amp; </span><span class="highlight" data-i18n="heroTitleHighlight">Modern</span><br />
+        <span data-i18n="heroTitleAfter">Digital Products</span>
       </h1>
-      <p>
+      <p data-i18n="heroDesc">
         Codev is an independent software studio creating interactive web apps,
         privacy-first browser utilities, and clean frontend experiences built
         for speed and everyday usability.
       </p>
       <div class="hero-actions">
-        <a href="#products" class="btn btn-primary">Explore Products</a>
-        <a href="./about/" class="btn btn-secondary">About Codev →</a>
+        <a href="#products" class="btn btn-primary" data-i18n="heroExploreProducts">Explore Products</a>
+        <div class="hero-hg-wrap">
+          <a
+            href="https://hamza-gamal.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-hg-btn"
+            aria-label="Visit Hamza Gamal (HG) Personal Portfolio"
+          >
+            <img src="./logos/hg.png" alt="HG Portfolio" />
+          </a>
+          <div class="hero-hg-tooltip" role="tooltip">
+            <div class="hero-hg-tooltip-title" data-i18n="hgTooltipTitle">Hamza Gamal (HG) — Founder &amp; CEO</div>
+            <p class="hero-hg-tooltip-desc" data-i18n="hgTooltipDesc">My personal portfolio showcasing frontend engineering, projects &amp; services.</p>
+          </div>
+        </div>
+        <a href="./about/" class="btn btn-secondary" data-i18n="heroAboutCodev">About Codev →</a>
       </div>
     </header>
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num">4+</div>
-        <div class="stat-label">Live Web Products</div>
+        <div class="stat-num" data-i18n="statProductsNum">3+</div>
+        <div class="stat-label" data-i18n="statProductsLabel">Live Web Products</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num">100%</div>
-        <div class="stat-label">Browser-Ready &amp; Fast</div>
+        <div class="stat-num" data-i18n="statFastNum">100%</div>
+        <div class="stat-label" data-i18n="statFastLabel">Browser-Ready &amp; Fast</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num">24/7</div>
-        <div class="stat-label">Offline-First Architecture</div>
+        <div class="stat-num" data-i18n="statOfflineNum">24/7</div>
+        <div class="stat-label" data-i18n="statOfflineLabel">Offline-First Architecture</div>
       </div>
     </div>
 
     <section class="section" id="products">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Our Products</h2>
-          <p class="section-sub">Real web applications crafted under the Codev ecosystem.</p>
+          <h2 class="section-title" data-i18n="productsTitle">Our Products</h2>
+          <p class="section-sub" data-i18n="productsSub">Real web applications crafted under the Codev ecosystem.</p>
         </div>
-        <div class="filter-tabs">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="productivity">Productivity</button>
-          <button class="filter-btn" data-filter="utility">Utilities</button>
-          <button class="filter-btn" data-filter="brand">Brand</button>
+        <div class="filter-tabs" id="productsFilterTabs">
+          <button class="filter-btn active" type="button" data-filter="all" data-i18n="filterAll">All</button>
+          <button class="filter-btn" type="button" data-filter="productivity" data-i18n="filterProductivity">Productivity</button>
+          <button class="filter-btn" type="button" data-filter="utility" data-i18n="filterUtilities">Utilities</button>
         </div>
       </div>
 
@@ -98,8 +161,8 @@
         <article class="card" data-category="productivity">
           <div>
             <div class="card-icon"><img src="./logos/table.png" alt="Table Hub Logo" /></div>
-            <h3>Table Hub</h3>
-            <p>
+            <h3 data-i18n="prodTableTitle">Table Hub</h3>
+            <p data-i18n="prodTableDesc">
               Interactive dynamic tables workspace with multi-table tabs, user
               sign-in, column resizing, sorting, and export to Excel, CSV, and PDF.
             </p>
@@ -109,14 +172,14 @@
               <span class="tag">Export</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/table" target="_blank">Launch Table Hub →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/table" target="_blank" rel="noopener noreferrer" data-i18n="prodTableCta">Launch Table Hub →</a>
         </article>
 
         <article class="card" data-category="productivity">
           <div>
             <div class="card-icon"><img src="./logos/note.svg" alt="OfflineNote Logo" /></div>
-            <h3>OfflineNote</h3>
-            <p>
+            <h3 data-i18n="prodNoteTitle">OfflineNote</h3>
+            <p data-i18n="prodNoteDesc">
               A private, offline-first notes application that stores your ideas,
               reminders, and categories locally in your browser with zero sign-up.
             </p>
@@ -126,14 +189,14 @@
               <span class="tag">UI/UX</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/note" target="_blank">Launch OfflineNote →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/note" target="_blank" rel="noopener noreferrer" data-i18n="prodNoteCta">Launch OfflineNote →</a>
         </article>
 
         <article class="card" data-category="utility">
           <div>
             <div class="card-icon"><img src="./logos/quran.png" alt="Quran Kareem Logo" /></div>
-            <h3>Quran Kareem</h3>
-            <p>
+            <h3 data-i18n="prodQuranTitle">Quran Kareem</h3>
+            <p data-i18n="prodQuranDesc">
               A serene, distraction-free Holy Quran platform for reading and
               listening with instant surah search and responsive dark design.
             </p>
@@ -143,24 +206,7 @@
               <span class="tag">Responsive</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/quran" target="_blank">Open Quran Kareem →</a>
-        </article>
-
-        <article class="card" data-category="brand">
-          <div>
-            <div class="card-icon"><img src="./logos/hg.png" alt="HG Logo" /></div>
-            <h3>HG Portfolio</h3>
-            <p>
-              The official personal portfolio of Hamza Gamal, founder of Codev,
-              showcasing frontend engineering work, skills, and services.
-            </p>
-            <div class="card-tags">
-              <span class="tag">Founder</span>
-              <span class="tag">PWA</span>
-              <span class="tag">Showcase</span>
-            </div>
-          </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/" target="_blank">Visit HG Portfolio →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/quran" target="_blank" rel="noopener noreferrer" data-i18n="prodQuranCta">Open Quran Kareem →</a>
         </article>
       </div>
     </section>
@@ -168,8 +214,8 @@
     <section class="section" id="services">
       <div class="section-header">
         <div>
-          <h2 class="section-title">What Codev Builds</h2>
-          <p class="section-sub">Focused engineering from concept to deployment.</p>
+          <h2 class="section-title" data-i18n="servicesTitle">What Codev Builds</h2>
+          <p class="section-sub" data-i18n="servicesSub">Focused engineering from concept to deployment.</p>
         </div>
       </div>
 
@@ -177,48 +223,343 @@
         <div class="card">
           <div>
             <div class="card-icon">&lt;/&gt;</div>
-            <h3>Frontend Engineering</h3>
-            <p>Pixel-accurate, responsive interfaces built with clean semantic HTML, modern CSS, and vanilla JavaScript.</p>
+            <h3 data-i18n="svcFrontendTitle">Frontend Engineering</h3>
+            <p data-i18n="svcFrontendDesc">Pixel-accurate, responsive interfaces built with clean semantic HTML, modern CSS, and vanilla JavaScript.</p>
           </div>
         </div>
         <div class="card">
           <div>
             <div class="card-icon">⚡</div>
-            <h3>Interactive Web Apps</h3>
-            <p>Fast browser-based tools with local persistence, export pipelines, and smooth real-time interactions.</p>
+            <h3 data-i18n="svcAppsTitle">Interactive Web Apps</h3>
+            <p data-i18n="svcAppsDesc">Fast browser-based tools with local persistence, export pipelines, and smooth real-time interactions.</p>
           </div>
         </div>
         <div class="card">
           <div>
             <div class="card-icon">◈</div>
-            <h3>UI &amp; Brand Systems</h3>
-            <p>Consistent dark/light visual languages, custom logos, and cohesive design systems tailored to each product.</p>
+            <h3 data-i18n="svcUiTitle">UI &amp; Brand Systems</h3>
+            <p data-i18n="svcUiDesc">Consistent dark/light visual languages, custom logos, and cohesive design systems tailored to each product.</p>
           </div>
         </div>
       </div>
     </section>
 
+    <section class="section network-section" id="network">
+      <div class="section-header network-header">
+        <div>
+          <h2 class="section-title" data-i18n="networkTitle">CODEV Network</h2>
+          <p class="section-sub" data-i18n="networkSub">
+            Meet the people behind CODEV — our official team and trusted independent collaborators.
+          </p>
+        </div>
+        <div class="network-controls">
+          <div class="filter-tabs" id="networkFilterTabs" role="tablist" aria-label="Filter CODEV Network members">
+            <button class="filter-btn active" type="button" data-network-filter="all" data-i18n="filterAll">All</button>
+            <button class="filter-btn" type="button" data-network-filter="official_team" data-i18n="filterOfficial">Official CODEV Team</button>
+            <button class="filter-btn" type="button" data-network-filter="independent_collaborator" data-i18n="filterCollaborators">Independent Collaborators</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="networkBanner" class="network-banner" hidden></div>
+
+      <div class="network-grid" id="networkGrid" aria-live="polite">
+        <!-- Initial real Founder card (progressive enhancement; synced with Firestore by js/network-ui.js) -->
+        <article class="member-card is-official" data-member-type="official_team">
+          <div class="member-card-top">
+            <div class="member-identity">
+              <img
+                src="./logos/hg.png"
+                alt="Hamza Gamal (HG)"
+                class="member-avatar avatar-contain"
+                onerror="this.onerror=null;this.src='./assets/default-avatar.svg';"
+              />
+              <div class="member-heading">
+                <h3 class="member-name" data-i18n="founderCardName">Hamza Gamal (HG)</h3>
+                <div class="member-specialty" data-i18n="founderCardSpecialty">Founder &amp; Frontend Developer</div>
+              </div>
+            </div>
+
+            <div class="member-badges">
+              <span class="role-badge role-badge-official">★ <span data-i18n="roleOfficial">Official CODEV Team</span></span>
+            </div>
+
+            <p class="member-bio" data-i18n="founderCardBio">
+              Founder of CODEV Studio. Product builder &amp; frontend engineer crafting fast, privacy-first browser utilities and clean web experiences.
+            </p>
+
+            <div class="member-skills">
+              <span class="tag">Frontend Engineering</span>
+              <span class="tag">HTML / CSS / JS</span>
+              <span class="tag">Web Apps</span>
+              <span class="tag">UI/UX</span>
+              <span class="tag">PWA</span>
+            </div>
+          </div>
+
+          <div class="member-card-footer">
+            <div class="member-ext-links">
+              <a class="member-ext-link" href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer"><span data-i18n="portfolioLink">Portfolio</span> ↗</a>
+              <a class="member-ext-link" href="https://github.com/hamza-gamal" target="_blank" rel="noopener noreferrer"><span data-i18n="githubLink">GitHub</span> ↗</a>
+            </div>
+            <button type="button" class="btn-member-contact" data-contact-member="codev-founder-hamza-gamal" data-i18n="contactBtn">
+              Contact
+            </button>
+          </div>
+        </article>
+
+        <div class="join-network-slot">
+          <button
+            type="button"
+            class="join-plus-circle"
+            id="openApplyModalBtn"
+            aria-label="Apply to join CODEV Network"
+            title="Join CODEV Network"
+          >+</button>
+          <div class="join-slot-title" data-i18n="joinCardTitle">Join CODEV Network</div>
+          <p class="join-slot-sub" data-i18n="joinCardSub">Apply to collaborate or join the network</p>
+        </div>
+      </div>
+    </section>
+
     <section class="cta-banner" id="contact">
-      <h2>Want to Learn Our Story?</h2>
-      <p>
+      <h2 data-i18n="ctaStoryTitle">Want to Learn Our Story?</h2>
+      <p data-i18n="ctaStoryDesc">
         Discover the vision behind Codev, our product principles, and the roadmap
         from solo web tools to a full digital studio.
       </p>
-      <a href="./about/" class="btn btn-primary">Read About Codev →</a>
+      <a href="./about/" class="btn btn-primary" data-i18n="ctaStoryBtn">Read About Codev →</a>
     </section>
 
     <footer>
       <div class="footer-inner">
-        <span>© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
+        <span data-i18n="footerCopy">© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
         <div class="footer-links">
-          <a href="./">Home</a>
-          <a href="./about/">About</a>
-          <a href="https://github.com/hamza-gamal" target="_blank">GitHub</a>
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="#network" data-i18n="navNetwork">Network</a>
+          <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="footerPortfolio">HG Portfolio</a>
+          <a href="./about/" data-i18n="navAbout">About</a>
+          <a href="./admin/" data-i18n="footerAdmin">Admin</a>
+          <a href="https://github.com/hamza-gamal" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </footer>
   </div>
 
+  <!-- Apply to CODEV Network Modal -->
+  <div class="codev-modal" id="applyNetworkModal" role="dialog" aria-modal="true" aria-labelledby="applyModalTitle" hidden>
+    <div class="codev-modal-backdrop" data-close-modal="applyNetworkModal"></div>
+    <div class="codev-modal-dialog">
+      <div class="codev-modal-header">
+        <div>
+          <h3 id="applyModalTitle" data-i18n="applyModalTitle">Apply to Join CODEV Network</h3>
+          <p class="modal-subtitle" data-i18n="applyModalSub">
+            Submit your profile for review. Applications are not published automatically and do not grant official employee status.
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="applyNetworkModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="applyNetworkForm" class="codev-form" novalidate>
+        <div class="form-alert" id="applyFormAlert" role="alert" hidden></div>
+
+        <div class="avatar-upload-row">
+          <img src="./assets/default-avatar.svg" alt="" class="avatar-preview" id="applyAvatarPreview" />
+          <div class="avatar-upload-controls">
+            <label class="form-label" data-i18n="fieldPhoto">Personal Photo (Optional)</label>
+            <div class="avatar-btn-group">
+              <label class="btn btn-secondary btn-sm" for="applyPhotoFile" data-i18n="fieldPhotoUpload">Upload Photo</label>
+              <input type="file" id="applyPhotoFile" accept="image/jpeg,image/png,image/webp" hidden />
+              <button type="button" class="btn btn-ghost btn-sm" id="applyPhotoRemove" data-i18n="fieldPhotoRemove" hidden>Remove Photo</button>
+            </div>
+            <input
+              type="url"
+              id="applyPhotoUrl"
+              name="photoUrl"
+              class="form-input form-input-sm"
+              placeholder="https://..."
+              data-i18n-placeholder="fieldPhotoOrUrl"
+            />
+            <span class="field-hint" data-i18n="fieldPhotoHint">Optional. JPG, PNG, or WebP up to 5 MB (auto-optimized).</span>
+            <span class="field-error" data-error-for="photoUrl"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="applyFullName">
+              <span data-i18n="fieldFullName">Full Name</span>
+              <span class="req-star">*</span>
+            </label>
+            <input type="text" id="applyFullName" name="fullName" class="form-input" maxlength="100" required />
+            <span class="field-error" data-error-for="fullName"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="applyEmail">
+              <span data-i18n="fieldEmail">Email Address (Private)</span>
+              <span class="req-star">*</span>
+            </label>
+            <input type="email" id="applyEmail" name="email" class="form-input" maxlength="160" required />
+            <span class="field-hint" data-i18n="fieldEmailHint">Kept strictly private — never displayed publicly on the website.</span>
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="applySpecialty">
+            <span data-i18n="fieldSpecialty">Specialty / Role</span>
+            <span class="req-star">*</span>
+          </label>
+          <input type="text" id="applySpecialty" name="specialty" class="form-input" maxlength="120" required />
+          <span class="field-error" data-error-for="specialty"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="applySkills" data-i18n="fieldSkills">Skills &amp; Experience (Optional)</label>
+          <input
+            type="text"
+            id="applySkills"
+            name="skills"
+            class="form-input"
+            data-i18n-placeholder="fieldSkillsPlaceholder"
+            placeholder="e.g. React, TypeScript, UI/UX, Node.js"
+          />
+          <span class="field-hint" data-i18n="fieldSkillsHint">Separate skills with commas (up to 15).</span>
+          <span class="field-error" data-error-for="skills"></span>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label class="form-label" for="applyBio" data-i18n="fieldBio">Short Bio (Optional)</label>
+            <span class="char-counter" id="applyBioCounter">0 / 500</span>
+          </div>
+          <textarea
+            id="applyBio"
+            name="bio"
+            class="form-textarea"
+            rows="3"
+            maxlength="500"
+            data-i18n-placeholder="fieldBioPlaceholder"
+            placeholder="Tell us briefly about your work and focus areas..."
+          ></textarea>
+          <span class="field-error" data-error-for="bio"></span>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="applyPortfolio" data-i18n="fieldPortfolio">Portfolio URL (Optional)</label>
+            <input type="url" id="applyPortfolio" name="portfolioUrl" class="form-input" placeholder="https://" />
+            <span class="field-error" data-error-for="portfolioUrl"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="applyGithub" data-i18n="fieldGithub">GitHub URL (Optional)</label>
+            <input type="url" id="applyGithub" name="githubUrl" class="form-input" placeholder="https://github.com/..." />
+            <span class="field-error" data-error-for="githubUrl"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="applyLinkedin" data-i18n="fieldLinkedin">LinkedIn URL (Optional)</label>
+            <input type="url" id="applyLinkedin" name="linkedinUrl" class="form-input" placeholder="https://linkedin.com/in/..." />
+            <span class="field-error" data-error-for="linkedinUrl"></span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="applyNetworkModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="applySubmitBtn" data-i18n="submitApplication">Submit Application</button>
+        </div>
+      </form>
+
+      <div id="applySuccessState" class="modal-success-state" hidden>
+        <div class="success-icon-circle" aria-hidden="true">✓</div>
+        <h4 data-i18n="applySuccessTitle">Application Received — Under Review</h4>
+        <p data-i18n="applySuccessBody">
+          Thank you for applying to CODEV Network. Your application is now pending review by the CODEV administration team. Your profile will not appear on the website until reviewed and approved.
+        </p>
+        <p class="success-note" data-i18n="applySuccessNote">
+          Note: Submitting an application does not make you an official CODEV employee.
+        </p>
+        <button type="button" class="btn btn-primary" data-close-modal="applyNetworkModal" data-i18n="applyAnotherBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Member Modal -->
+  <div class="codev-modal" id="contactMemberModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" hidden>
+    <div class="codev-modal-backdrop" data-close-modal="contactMemberModal"></div>
+    <div class="codev-modal-dialog codev-modal-sm">
+      <div class="codev-modal-header">
+        <div>
+          <h3 id="contactModalTitle" data-i18n="contactModalTitle">Contact Member</h3>
+          <p class="modal-subtitle" id="contactModalSub"></p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="contactMemberModal" aria-label="Close">×</button>
+      </div>
+
+      <div class="contact-target-preview" id="contactTargetPreview"></div>
+
+      <form id="contactMemberForm" class="codev-form" novalidate>
+        <div class="form-alert" id="contactFormAlert" role="alert" hidden></div>
+        <p class="field-hint privacy-note" data-i18n="contactModalPrivacy">
+          Messages are routed securely through CODEV without exposing personal email addresses.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="contactSenderName">
+            <span data-i18n="contactSenderName">Your Name</span>
+            <span class="req-star">*</span>
+          </label>
+          <input type="text" id="contactSenderName" name="senderName" class="form-input" maxlength="100" required />
+          <span class="field-error" data-error-for="senderName"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="contactSenderEmail">
+            <span data-i18n="contactSenderEmail">Your Email</span>
+            <span class="req-star">*</span>
+          </label>
+          <input type="email" id="contactSenderEmail" name="senderEmail" class="form-input" maxlength="160" required />
+          <span class="field-error" data-error-for="senderEmail"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="contactMessage">
+            <span data-i18n="contactMessage">Message</span>
+            <span class="req-star">*</span>
+          </label>
+          <textarea
+            id="contactMessage"
+            name="message"
+            class="form-textarea"
+            rows="4"
+            maxlength="1500"
+            data-i18n-placeholder="contactMessagePlaceholder"
+            placeholder="Share project details, timeline, or how you would like to collaborate..."
+            required
+          ></textarea>
+          <span class="field-error" data-error-for="message"></span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="contactMemberModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="contactSubmitBtn" data-i18n="sendContactBtn">Send Message</button>
+        </div>
+      </form>
+
+      <div id="contactSuccessState" class="modal-success-state" hidden>
+        <div class="success-icon-circle" aria-hidden="true">✓</div>
+        <h4 data-i18n="contactSuccessTitle">Message Sent</h4>
+        <p data-i18n="contactSuccessBody">
+          Your contact request has been received by CODEV and will be forwarded to the member.
+        </p>
+        <button type="button" class="btn btn-primary" data-close-modal="contactMemberModal" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./script.js"></script>
+  <script type="module" src="./js/network-ui.js"></script>
 </body>
 </html>
