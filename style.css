@@ -425,7 +425,7 @@ body {
 /* Cards Grid */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -554,7 +554,8 @@ footer {
 
 .footer-links {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
 }
 
 .footer-links a {
@@ -566,30 +567,7 @@ footer {
   color: #fff;
 }
 
-@media (max-width: 768px) {
-  .menu-toggle {
-    display: block;
-  }
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 72px;
-    left: 0;
-    right: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .nav-links.open {
-    display: flex;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
+/* Mobile & tablet breakpoints are consolidated at the bottom of this stylesheet. */
 
 /* =========================================================
    CODEV NETWORK SECTION & MODALS
@@ -665,7 +643,7 @@ footer {
 
 .network-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 24px;
   align-items: stretch;
 }
@@ -1964,4 +1942,253 @@ html[dir="rtl"] .section-title,
 html[dir="rtl"] .member-name,
 html[dir="rtl"] .join-slot-title {
   font-family: 'Cairo', 'Exo 2', sans-serif;
+}
+
+/* =========================================================
+   COMPREHENSIVE RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+   ========================================================= */
+
+@media (max-width: 960px) {
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  }
+  [data-theme="light"] .nav-links {
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  }
+  .nav-links.open {
+    display: flex;
+  }
+  .nav-links li {
+    width: 100%;
+  }
+  .nav-links a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  [data-theme="light"] .nav-links a:hover,
+  [data-theme="light"] .nav-links a.active {
+    background: rgba(15, 23, 42, 0.05);
+  }
+  .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+  .navbar {
+    top: 10px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+  .brand .brand-wordmark {
+    height: 34px;
+  }
+  [data-theme="light"] .brand {
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+  [data-theme="light"] .brand .brand-wordmark {
+    height: 28px;
+  }
+  .nav-right {
+    gap: 8px;
+  }
+  .nav-prefs {
+    gap: 6px;
+  }
+  .hero {
+    padding: 52px 0 40px;
+  }
+  .pill-badge {
+    font-size: 11.5px;
+    padding: 6px 12px;
+    letter-spacing: 0.4px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 8.5vw, 44px);
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 15.5px;
+    margin-bottom: 26px;
+  }
+  .hero-actions {
+    gap: 12px;
+  }
+  .btn {
+    padding: 11px 20px;
+    font-size: 14px;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px auto 44px;
+  }
+  .stat-card {
+    padding: 18px;
+  }
+  .section {
+    padding: 44px 0;
+  }
+  .section-header {
+    margin-bottom: 24px;
+    gap: 14px;
+  }
+  .section-title {
+    font-size: clamp(24px, 6.5vw, 30px);
+  }
+  .section-sub {
+    font-size: 14.5px;
+  }
+  .filter-tabs {
+    gap: 8px;
+  }
+  .filter-btn {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+  .cards-grid,
+  .network-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .card,
+  .member-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+  .member-identity {
+    gap: 12px;
+  }
+  .member-avatar {
+    width: 54px;
+    height: 54px;
+  }
+  .member-name {
+    font-size: 18px;
+  }
+  .join-network-slot {
+    padding: 24px 18px;
+    min-height: 190px;
+  }
+  .join-plus-circle {
+    width: 62px;
+    height: 62px;
+    font-size: 32px;
+  }
+  .cta-banner {
+    padding: 32px 20px;
+    margin: 28px 0 48px;
+    border-radius: 18px;
+  }
+  .cta-banner h2 {
+    font-size: 24px;
+  }
+  .cta-banner p {
+    font-size: 14.5px;
+    margin-bottom: 22px;
+  }
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .footer-links {
+    justify-content: center;
+    gap: 10px 16px;
+  }
+  .codev-modal {
+    padding: 12px;
+  }
+  .codev-modal-dialog {
+    padding: 18px;
+    border-radius: 16px;
+    max-height: 92dvh;
+  }
+  .codev-modal-header h3 {
+    font-size: 20px;
+  }
+  .modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .modal-actions .btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand .brand-wordmark {
+    height: 26px;
+  }
+  [data-theme="light"] .brand .brand-wordmark {
+    height: 24px;
+  }
+  .pref-icon-btn,
+  .menu-toggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .lang-dropdown-btn {
+    height: 34px;
+    padding: 0 8px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+  #currentLangLabel {
+    display: none;
+  }
+  .lang-dropdown-menu {
+    max-width: calc(100vw - 32px);
+  }
+  .hero-hg-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    padding: 7px;
+  }
+  .hero-hg-tooltip {
+    max-width: min(250px, calc(100vw - 32px));
+    padding: 10px 13px;
+  }
+  .hero .hero-hg-tooltip-title {
+    white-space: normal;
+  }
 }

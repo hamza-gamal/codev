@@ -338,12 +338,51 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .admin-navbar {
+    gap: 10px;
+  }
+  .admin-nav-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .admin-user-email {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-auth-card {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
   .admin-stats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .admin-tabs {
+    gap: 8px;
+  }
+  .admin-tab {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .admin-record-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .private-email-chip {
+    word-break: break-all;
   }
   .admin-search {
     max-width: 100%;
+  }
+  .admin-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
   }
 }
 
