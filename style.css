@@ -118,12 +118,13 @@ body {
 /* Step 2: C bends smoothly into <, V bends smoothly into >, / draws in center */
 .codev-intro.step-morph .intro-c-path {
   transform: translateX(0);
+  stroke: #ef4444;
   d: path("M 190 28 C 174 44, 158 60, 158 60 C 158 60, 174 76, 190 92");
 }
 
 .codev-intro.step-morph .intro-v-path {
   transform: translateX(0);
-  stroke: #ffffff;
+  stroke: #ef4444;
   d: path("M 230 28 L 262 60 L 230 92");
 }
 

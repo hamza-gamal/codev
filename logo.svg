@@ -1,19 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="bracketWhite" x1="6" y1="20" x2="114" y2="100" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#cbd5e1"/>
-    </linearGradient>
-    <linearGradient id="slashRed" x1="42" y1="12" x2="78" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ff5252"/>
-      <stop offset="55%" stop-color="#ef4444"/>
+    <linearGradient id="slashRed" x1="12" y1="14" x2="108" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff5a5f"/>
+      <stop offset="50%" stop-color="#ef4444"/>
       <stop offset="100%" stop-color="#b91c1c"/>
     </linearGradient>
   </defs>
   <!-- Left Bracket < -->
-  <path d="M40 28L10 60L40 92" stroke="url(#bracketWhite)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 28L10 60L40 92" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Bold Tilted Crimson Slash / -->
   <path d="M68 18L52 102" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round"/>
   <!-- Right Bracket > -->
-  <path d="M80 28L110 60L80 92" stroke="url(#bracketWhite)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 28L110 60L80 92" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
