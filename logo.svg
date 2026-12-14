@@ -7,9 +7,9 @@
     </linearGradient>
   </defs>
   <!-- Left Bracket < -->
-  <path d="M40 28L10 60L40 92" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 30L8 60L34 90" stroke="url(#slashRed)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Bold Tilted Crimson Slash / -->
-  <path d="M68 18L52 102" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M67 18L53 102" stroke="url(#slashRed)" stroke-width="12" stroke-linecap="round"/>
   <!-- Right Bracket > -->
-  <path d="M80 28L110 60L80 92" stroke="url(#slashRed)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M86 30L112 60L86 90" stroke="url(#slashRed)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
