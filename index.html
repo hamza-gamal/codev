@@ -28,7 +28,7 @@
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
 </head>
 <body>
   <div class="codev-intro" id="codevIntro">
@@ -85,6 +85,7 @@
                 <span data-cd="signInBtn">Sign in</span>
               </button>
               <div class="cd-npd-divider"></div>
+              <div class="cd-saved-wrap" id="cdNpdSavedOut" hidden></div>
               <button type="button" class="cd-npd-item" id="cdNpdGuestSettingsBtn">
                 <i class="fa-solid fa-gear"></i>
                 <span data-cd="menuSettings">Settings</span>
@@ -104,6 +105,7 @@
                 <span data-cd="teamRespondersMenu">Team Responders</span>
               </button>
               <div class="cd-npd-divider"></div>
+              <div class="cd-saved-wrap" id="cdNpdSavedIn" hidden></div>
               <button type="button" class="cd-npd-item danger" id="cdNpdSignOutBtn">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span data-cd="menuSignOut">Sign Out</span>
@@ -898,6 +900,7 @@
         </div>
       </div>
       <div class="cd-set-scroll">
+        <div id="cdSetAccountsBox" hidden></div>
         <div class="cd-set-kicker" data-cd="sectionAppearance">APPEARANCE</div>
         <div class="cd-set-row">
           <div>
@@ -919,6 +922,18 @@
           <div class="cd-seg-control" id="cdSetLangSeg">
             <button type="button" class="cd-seg-btn active" data-cd-lang="en">English</button>
             <button type="button" class="cd-seg-btn" data-cd-lang="ar">العربية</button>
+          </div>
+        </div>
+
+        <div id="cdBossRelayBox" class="cd-boss-relay-box" hidden>
+          <div class="cd-set-kicker" style="margin-top:14px;" data-cd="bossRelaySection">CLIENT REPLY EMAILS (BOSS)</div>
+          <div class="cd-set-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <small data-cd="bossRelayDesc">Paste your Google Apps Script URL once so clients receive an email from your Gmail on every reply (synced with Portfolio).</small>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="url" id="cdRelayInput" class="form-input" style="flex:1;min-width:0;" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button type="button" class="btn btn-primary" style="padding:8px 14px;" id="cdSaveRelayBtn" data-cd="saveBtn">Save</button>
+            </div>
+            <button type="button" class="btn btn-secondary" style="padding:7px 12px;font-size:12px;justify-content:center;" id="cdCopyRelayScriptBtn"><i class="fa-regular fa-copy"></i> <span data-cd="copyScriptBtn">Copy 8-line Apps Script Code</span></button>
           </div>
         </div>
 
@@ -1032,7 +1047,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="./script.js?v=6"></script>
   <script type="module" src="./js/network-ui.js"></script>
-  <script src="./codev-chat.js?v=5"></script>
-  <script src="./codev-support-ui.js?v=5"></script>
+  <script src="./codev-chat.js?v=6"></script>
+  <script src="./codev-support-ui.js?v=6"></script>
 </body>
 </html>

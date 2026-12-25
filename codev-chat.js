@@ -87,6 +87,20 @@
   function stopBan() { if (banUnsub) { try { banUnsub(); } catch {} banUnsub = null; } currentBan = null; }
 
   const prefsRef = (uid) => (db && uid ? db.collection("users").doc(uid).collection("portfolio").doc("prefs") : null);
+  async function getEmailRelayUrl() {
+    const u = getActiveUser();
+    if (!u || !isTeamResponder(u) || !db) return "";
+    try {
+      const snap = await db.collection("portfolio_admin_config").doc("email_relay").get();
+      return snap.exists ? String(snap.data()?.url || "") : "";
+    } catch { return ""; }
+  }
+  async function saveEmailRelayUrl(url) {
+    const u = getActiveUser();
+    if (!u || !isFounder(u) || !db) throw new Error("founder-required");
+    await db.collection("portfolio_admin_config").doc("email_relay").set({ url: String(url || "").trim(), updatedAt: Date.now() });
+  }
+
   function watchPrefs(onPrefs) {
     stopPrefs();
     const u = getActiveUser();
@@ -375,9 +389,11 @@
     isTeam: () => isTeamResponder(getActiveUser()),
     acceptSso() { if (!rawUser) return; localStorage.setItem(ACCEPTED_KEY, rawUser.uid); localStorage.removeItem(DECLINED_KEY); emitAuth(); },
     declineSso() { if (rawUser) localStorage.setItem(DECLINED_KEY, rawUser.uid); localStorage.removeItem(ACCEPTED_KEY); emitAuth(); },
-    async signInGoogle() {
+    async signInGoogle(loginHint = "") {
       const p = new firebase.auth.GoogleAuthProvider();
-      p.setCustomParameters({ prompt: "select_account" });
+      const params = { prompt: "select_account" };
+      if (loginHint) params.login_hint = String(loginHint).trim();
+      p.setCustomParameters(params);
       const res = await auth.signInWithPopup(p);
       if (res?.user) { localStorage.setItem(ACCEPTED_KEY, res.user.uid); localStorage.removeItem(DECLINED_KEY); await refreshStaffRole(res.user); emitAuth(); }
     },
@@ -431,6 +447,7 @@
     watchTickets, stopTickets, watchMessages, stopMsgs, watchPrefs, stopPrefs, savePrefs, watchBan, stopBan,
     isBanned: () => Boolean(currentBan),
     listStaffMembers, addStaffMember, removeStaffMember,
+    getEmailRelayUrl, saveEmailRelayUrl,
     setUserBanned, setPinned, renameTicket, markTicketSeen, createTicket, sendMessage, editMessage, deleteMessage, loadChunkedMedia
   };
 })();

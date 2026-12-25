@@ -177,6 +177,9 @@
       settingsTitle: "الإعدادات", settingsDesc: "تفضيلات المظهر واللغة والحساب المتزامنة بين كل أجهزتك.",
       sectionAppearance: "المظهر", themeLabel: "الوضع", themeSub: "التبديل بين الوضع الداكن والفاتح.",
       sectionLanguage: "اللغة", langLabel: "اللغة", langSub: "تبديل الواجهة بين العربية والإنجليزية.",
+      bossRelaySection: "إشعارات الإيميل التلقائية للعملاء (للمدير)",
+      bossRelayDesc: "الصق رابط Google Apps Script مرة واحدة ليبعت إيميل تلقائي للعميل من جيميلك عند الرد (متزامن مع البورتفوليو).",
+      saveBtn: "حفظ", copyScriptBtn: "نسخ كود Apps Script (8 سطور)",
       faqTitle: "أسئلة بتتكرر", continueGoogle: "المتابعة باستخدام Google", usePhoneOrEmail: "استخدام الهاتف أو البريد", backBtn: "رجوع",
       teamOverviewTitle: "لوحة إدارة دعم CODEV", teamOverviewDesc: "اختر محادثة من القائمة أو الأخيرة للرد باسم فريق CODEV أو المؤسس."
     } : {
@@ -192,6 +195,9 @@
       settingsTitle: "Settings", settingsDesc: "Appearance, language, and account preferences synced across devices.",
       sectionAppearance: "APPEARANCE", themeLabel: "Theme", themeSub: "Switch between Obsidian Dark and Light mode.",
       sectionLanguage: "LANGUAGE", langLabel: "Language", langSub: "Choose English or Arabic interface.",
+      bossRelaySection: "CLIENT REPLY EMAILS (BOSS)",
+      bossRelayDesc: "Paste your Google Apps Script URL once so clients receive an email from your Gmail on every reply (synced with Portfolio).",
+      saveBtn: "Save", copyScriptBtn: "Copy 8-line Apps Script Code",
       faqTitle: "FREQUENTLY ASKED QUESTIONS", continueGoogle: "Continue with Google", usePhoneOrEmail: "Use phone or email", backBtn: "Back",
       teamOverviewTitle: "CODEV Support Console", teamOverviewDesc: "Select a conversation from Recents or the menu to respond as CODEV Team or Founder."
     };
@@ -222,6 +228,7 @@
     document.getElementById("cdQuickReplyBtn")?.setAttribute("data-tooltip", ar ? "رد سريع" : "Quick Reply");
     renderFaqs();
     renderLists();
+    renderCdSavedAccounts();
   }
 
   function isVideo(f) { return String(f.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi)$/i.test(f.name || ""); }
@@ -601,6 +608,103 @@
     chat.watchMessages(id, renderMsgs);
   }
 
+  let cdRelayUrl = "";
+  const CD_SAVED_KEY = "hg_saved_accounts_v1";
+  const CD_APPS_SCRIPT = `function doPost(e) {\n  var d = JSON.parse(e.postData.contents);\n  MailApp.sendEmail({\n    to: d.to,\n    subject: "New reply on " + (d.title || "your message"),\n    body: "Hi " + (d.visitorName || "") + ",\\n\\nHamza / CODEV Team replied:\\n" + d.reply + "\\n\\nOpen chat: " + d.link\n  });\n  return ContentService.createTextOutput("ok");\n}`;
+
+  function loadCdSavedAccs() {
+    try {
+      const a = JSON.parse(localStorage.getItem(CD_SAVED_KEY) || "[]");
+      return Array.isArray(a) ? a.filter((x) => x && x.uid).sort((x, y) => Number(y.lastUsed || 0) - Number(x.lastUsed || 0)).slice(0, 5) : [];
+    } catch { return []; }
+  }
+  function saveCdAcc(u, extraPhoto) {
+    if (!u?.uid) return;
+    const raw = String(extraPhoto || u.photoURL || "");
+    const safePhoto = raw && (!raw.startsWith("data:") || raw.length < 16000) ? raw : "";
+    const pid = String(u.providerData?.[0]?.providerId || "");
+    const provider = pid.includes("google") ? "google" : (u.phoneNumber && !u.email ? "phone" : "email");
+    const entry = { uid: u.uid, name: String(u.displayName || u.email?.split("@")[0] || u.phoneNumber || "User").slice(0, 50), email: String(u.email || ""), phone: String(u.phoneNumber || ""), photo: safePhoto, provider, lastUsed: Date.now() };
+    const next = [entry, ...loadCdSavedAccs().filter((x) => x.uid !== u.uid)].slice(0, 5);
+    try { localStorage.setItem(CD_SAVED_KEY, JSON.stringify(next)); } catch {}
+  }
+  function renderCdSavedAccounts() {
+    const activeUid = chat.getUser()?.uid || "";
+    const list = loadCdSavedAccs();
+    const ar = isAr();
+    const hdr = ar ? "التبديل بين الحسابات" : "Switch Account";
+    const rows = (cls) => list.map((acc) => {
+      const av = acc.photo ? `<img src="${esc(acc.photo)}" alt=""/>` : esc((acc.name || "U")[0].toUpperCase());
+      const act = activeUid && acc.uid === activeUid;
+      return `<div class="${cls} ${act ? "is-active" : ""}" data-cd-sw-acc="${esc(acc.uid)}" role="button" tabindex="0">
+        <span class="cd-acc-av">${av}</span>
+        <div class="cd-acc-meta"><strong>${esc(acc.name)}</strong><small>${esc(acc.email || acc.phone || acc.provider)}</small></div>
+        ${act ? '<span class="cd-acc-dot"></span>' : `<button type="button" class="cd-acc-rm" data-cd-rm-acc="${esc(acc.uid)}">×</button>`}
+      </div>`;
+    }).join("") + `<div class="${cls}" data-cd-add-acc="1" role="button" tabindex="0">
+      <span class="cd-acc-av"><i class="fa-solid fa-plus" style="font-size:10px;"></i></span>
+      <div class="cd-acc-meta"><strong>${ar ? "إضافة / حساب آخر" : "Use another account"}</strong></div>
+    </div>`;
+    ["cdNpdSavedIn", "cdNpdSavedOut"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!list.length) { el.hidden = true; el.innerHTML = ""; return; }
+      el.hidden = false;
+      el.innerHTML = `<div class="cd-saved-kicker">${hdr}</div>${rows("cd-acc-row")}`;
+    });
+    const setBox = document.getElementById("cdSetAccountsBox");
+    if (setBox) {
+      if (!list.length) { setBox.hidden = true; setBox.innerHTML = ""; }
+      else {
+        setBox.hidden = false;
+        setBox.innerHTML = `<div class="cd-set-kicker">${ar ? "الحسابات المسجلة" : "ACCOUNTS"}</div><div class="cd-set-acc-list">${rows("cd-set-acc-row")}</div>`;
+      }
+    }
+  }
+  document.addEventListener("click", async (e) => {
+    const rm = e.target.closest("[data-cd-rm-acc]");
+    if (rm) {
+      e.stopPropagation();
+      const next = loadCdSavedAccs().filter((x) => x.uid !== rm.dataset.cdRmAcc);
+      try { localStorage.setItem(CD_SAVED_KEY, JSON.stringify(next)); } catch {}
+      renderCdSavedAccounts();
+      return;
+    }
+    if (e.target.closest("[data-cd-add-acc]")) {
+      if (navDrop) navDrop.hidden = true;
+      if (settingsModal) settingsModal.hidden = true;
+      openAuth(true);
+      return;
+    }
+    const sw = e.target.closest("[data-cd-sw-acc]");
+    if (!sw) return;
+    const acc = loadCdSavedAccs().find((x) => x.uid === sw.dataset.cdSwAcc);
+    if (!acc) return;
+    if (chat.getUser()?.uid === acc.uid) { if (navDrop) navDrop.hidden = true; showToast(isAr() ? "أنت بالفعل على هذا الحساب" : "Already on this account"); return; }
+    if (navDrop) navDrop.hidden = true;
+    if (settingsModal) settingsModal.hidden = true;
+    const sso = chat.getPendingSsoUser();
+    if (sso && sso.uid === acc.uid) { chat.acceptSso(); return; }
+    if (acc.provider === "google") {
+      try { await chat.signInGoogle(acc.email); } catch { showToast(isAr() ? "تعذر تبديل الحساب" : "Switch failed"); }
+      return;
+    }
+    openAuth(true);
+    document.getElementById("cdAuthChoiceStep").hidden = true;
+    document.getElementById("cdAuthMethodsStep").hidden = false;
+    if (acc.provider === "phone") {
+      document.getElementById("cdPhoneTabBtn")?.click();
+      const ph = document.getElementById("cdPhoneIn"); if (ph) { ph.value = acc.phone || ""; ph.focus(); }
+    } else {
+      document.getElementById("cdEmailTabBtn")?.click();
+      createMode = false;
+      document.getElementById("cdAuthName").hidden = true;
+      document.getElementById("cdEmailSubmitBtn").textContent = isAr() ? "تسجيل الدخول" : "Sign In";
+      const em = document.getElementById("cdAuthEmail"); if (em) em.value = acc.email || "";
+      const pw = document.getElementById("cdAuthPwd"); if (pw) { pw.value = ""; pw.focus(); }
+    }
+  });
+
   function sendCodevEmailPing(title, text) {
     const u = chat.getUser();
     if (!u || chat.isTeam()) return;
@@ -613,6 +717,22 @@
         username: u.displayName || "Visitor",
         email: u.email || "visitor@codev.studio",
         Message: `${text || "[Attachment]"}\n\nFrom: ${u.displayName || "Visitor"} (${u.email || u.phoneNumber || ""})\nhttps://hamza-gamal.github.io/codev/#contact`
+      })
+    }).catch(() => {});
+  }
+  function sendCdVisitorReplyEmail(tk, replyText) {
+    if (!cdRelayUrl || !tk?.visitorEmail || !String(tk.visitorEmail).includes("@")) return;
+    fetch(cdRelayUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: tk.visitorEmail,
+        visitorName: tk.visitorName || "",
+        ticketNumber: tk.ticketNumber || "",
+        title: tk.title || "CODEV Support",
+        reply: replyText || "[Attachment]",
+        link: "https://hamza-gamal.github.io/codev/#contact"
       })
     }).catch(() => {});
   }
@@ -639,7 +759,8 @@
     repC.clear();
     try {
       await chat.sendMessage(activeId, { ...p, senderPhoto: customAvatar || chat.getUser()?.photoURL || "" });
-      sendCodevEmailPing(tk?.title || "Reply", p.text);
+      if (chat.isTeam()) sendCdVisitorReplyEmail(tk, p.text);
+      else sendCodevEmailPing(tk?.title || "Reply", p.text);
     } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
   });
 
@@ -729,7 +850,15 @@
         const next = (inp?.value || "").trim();
         if (!next || next === oldTxt) { cancel(); return; }
         try { await chat.editMessage(activeId, mid, next); showToast(isAr() ? "تم تعديل الرسالة" : "Message updated"); }
-        catch { cancel(); showToast(isAr() ? "تعذر تعديل الرسالة" : "Could not edit message"); }
+        catch (err) {
+          cancel();
+          const code = String(err?.code || "").toLowerCase();
+          if (chat.isTeam() && code.includes("permission")) {
+            showToast(isAr() ? "تعديل الرسائل يحتاج نشر firestore.rules الجديدة في Firebase Console" : "Publish updated firestore.rules in Firebase Console to enable editing.", 5200);
+          } else {
+            showToast(isAr() ? "تعذر تعديل الرسالة" : "Could not edit message");
+          }
+        }
       };
       box.querySelector(".cancel")?.addEventListener("click", cancel);
       box.querySelector(".save")?.addEventListener("click", save);
@@ -917,6 +1046,16 @@
     showToast(isAr() ? "تم تحديث الاسم بنجاح" : "Name updated!");
   });
 
+  document.getElementById("cdSaveRelayBtn")?.addEventListener("click", async () => {
+    const val = (document.getElementById("cdRelayInput")?.value || "").trim();
+    try { await chat.saveEmailRelayUrl(val); cdRelayUrl = val; showToast(isAr() ? "تم حفظ رابط إشعارات العملاء!" : "Relay URL saved!"); }
+    catch { showToast(isAr() ? "تعذر الحفظ" : "Save failed"); }
+  });
+  document.getElementById("cdCopyRelayScriptBtn")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(CD_APPS_SCRIPT); showToast(isAr() ? "تم نسخ كود Apps Script (8 سطور)!" : "Copied Apps Script!"); }
+    catch { showToast(isAr() ? "تعذر النسخ" : "Copy failed"); }
+  });
+
   document.getElementById("cdAuthCloseBtn")?.addEventListener("click", () => { authModal.hidden = true; });
   document.getElementById("cdAuthBackdrop")?.addEventListener("click", () => { authModal.hidden = true; });
   document.getElementById("cdSsoContinueBtn")?.addEventListener("click", () => { chat.acceptSso(); authModal.hidden = true; });
@@ -968,6 +1107,10 @@
     if (mobOut) mobOut.hidden = !u;
     document.getElementById("cdManageStaffBtn").hidden = !founder;
     document.getElementById("cdNpdStaffBtn").hidden = !founder;
+    const bossRelayBox = document.getElementById("cdBossRelayBox");
+    if (bossRelayBox) bossRelayBox.hidden = !founder;
+    if (u) saveCdAcc(u, customAvatar);
+    renderCdSavedAccounts();
     const rolePill = document.getElementById("cdRolePill");
     if (rolePill) {
       rolePill.hidden = !team;
@@ -977,6 +1120,11 @@
     }
     document.querySelectorAll("[data-staff-only]").forEach((el) => { el.hidden = !team; });
     if (u) {
+      if (team) {
+        chat.getEmailRelayUrl().then((url) => {
+          if (url) { cdRelayUrl = url; const ri = document.getElementById("cdRelayInput"); if (ri) ri.value = url; }
+        }).catch(() => {});
+      }
       chat.watchBan(() => renderLists());
       chat.watchPrefs((p) => {
         if (p?.photoData) { customAvatar = p.photoData; if (av) av.innerHTML = `<img src="${esc(customAvatar)}" alt=""/>`; }

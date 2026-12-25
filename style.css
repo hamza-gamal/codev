@@ -2342,6 +2342,22 @@ html[dir="rtl"] .join-slot-title {
 .cd-npd-item.danger { color: #f87171; }
 .cd-npd-item.danger:hover { background: rgba(239, 68, 68, 0.14); }
 .cd-npd-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 2px; }
+.cd-saved-wrap { display: flex; flex-direction: column; gap: 3px; margin: 2px 0; }
+.cd-saved-kicker { font-size: 10.5px; font-weight: 800; color: #9ca3af; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px 2px; text-align: start; }
+.cd-acc-row { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 9px; background: transparent; border: 0; width: 100%; text-align: start; cursor: pointer; color: #e5e7eb; transition: background 0.15s ease; }
+.cd-acc-row:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.cd-acc-av { width: 26px; height: 26px; border-radius: 50%; background: #23232c; color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.14); }
+.cd-acc-av img { width: 100%; height: 100%; object-fit: cover; }
+.cd-acc-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.cd-acc-meta strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-acc-meta small { font-size: 10.5px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-acc-dot { width: 7px; height: 7px; border-radius: 50%; background: #f43f5e; box-shadow: 0 0 8px rgba(244,63,94,0.75); flex-shrink: 0; }
+.cd-acc-rm { border: 0; background: transparent; color: #6b7280; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.cd-acc-rm:hover { background: rgba(239,68,68,0.2); color: #fda4af; }
+.cd-set-acc-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.cd-set-acc-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); cursor: pointer; text-align: start; transition: border-color 0.16s ease, background 0.16s ease; }
+.cd-set-acc-row:hover, .cd-set-acc-row.is-active { border-color: rgba(244,63,94,0.5); background: rgba(244,63,94,0.09); }
+.cd-boss-relay-box[hidden] { display: none !important; }
 
 /* Portfolio-Matched Contact + Chat Layout */
 .cd-contact-section {
@@ -2421,15 +2437,19 @@ html[dir="rtl"] .join-slot-title {
   background: linear-gradient(90deg, #f43f5e, #e11d48);
   transition: width 0.3s ease;
 }
-.cd-data-contact:hover .cd-elp {
+.cd-data-contact:hover .cd-elp,
+.cd-location-card:hover {
   transform: translateY(-3px);
   border-color: rgba(239, 68, 68, 0.55);
   box-shadow: 0 14px 32px rgba(239, 68, 68, 0.16);
 }
-.cd-data-contact:hover .cd-elp::after { width: 100%; }
-.cd-data-contact:hover .cd-link-contact { color: rgb(226, 59, 59); }
-.cd-data-contact:hover .cd-icon-contact { transform: scale(1.06); background: rgba(255, 0, 0, 0.28); }
-.cd-location-card { color: gray; cursor: not-allowed; }
+.cd-data-contact:hover .cd-elp::after,
+.cd-location-card:hover::after { width: 100%; }
+.cd-data-contact:hover .cd-link-contact,
+.cd-location-card:hover .cd-link-contact { color: rgb(226, 59, 59); }
+.cd-data-contact:hover .cd-icon-contact,
+.cd-location-card:hover .cd-icon-contact { transform: scale(1.06); background: rgba(255, 0, 0, 0.28); }
+.cd-location-card { color: gray; cursor: default; }
 .cd-icon-contact {
   width: 45px;
   height: 45px;
