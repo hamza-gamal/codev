@@ -19,9 +19,11 @@
   let auth = null;
   let db = null;
 
+  const SUPPORT_APP_NAME = "hg_support_hub";
+
   if (typeof firebase !== "undefined") {
     try {
-      app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      app = firebase.apps.find((a) => a.name === SUPPORT_APP_NAME) || firebase.initializeApp(firebaseConfig, SUPPORT_APP_NAME);
       auth = app.auth();
       db = app.firestore();
       try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch {}

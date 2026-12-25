@@ -648,13 +648,13 @@
     ["cdNpdSavedIn", "cdNpdSavedOut"].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      if (!list.length) { el.hidden = true; el.innerHTML = ""; return; }
+      if (list.length < 2) { el.hidden = true; el.innerHTML = ""; return; }
       el.hidden = false;
       el.innerHTML = `<div class="cd-saved-kicker">${hdr}</div>${rows("cd-acc-row")}`;
     });
     const setBox = document.getElementById("cdSetAccountsBox");
     if (setBox) {
-      if (!list.length) { setBox.hidden = true; setBox.innerHTML = ""; }
+      if (list.length < 2) { setBox.hidden = true; setBox.innerHTML = ""; }
       else {
         setBox.hidden = false;
         setBox.innerHTML = `<div class="cd-set-kicker">${ar ? "الحسابات المسجلة" : "ACCOUNTS"}</div><div class="cd-set-acc-list">${rows("cd-set-acc-row")}</div>`;
