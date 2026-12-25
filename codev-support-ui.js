@@ -14,16 +14,46 @@
     try { return new Date(Number(ts)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); } catch { return ""; }
   };
 
-  // Official Bottom-Left Toast + Crimson Progress Line
+  // Official Bottom-Left Toast + Crimson Progress Line + True Hover Pause
   const toastEl = document.getElementById("codevToast");
   const toastMsg = document.getElementById("codevToastMsg");
   const toastUndo = document.getElementById("codevToastUndoBtn");
   let toastT = null;
+  let toastHovered = false;
+  let toastRemain = 4000;
+  let toastStartedAt = 0;
   let undoCb = null;
+
+  function scheduleCdToastHide(delay) {
+    clearTimeout(toastT);
+    toastRemain = Math.max(400, delay);
+    toastStartedAt = Date.now();
+    toastT = setTimeout(() => {
+      if (toastHovered || toastEl?.matches?.(":hover")) return;
+      toastEl.hidden = true;
+      undoCb = null;
+    }, toastRemain);
+  }
+  const pauseCdToast = () => {
+    if (!toastEl || toastEl.hidden || toastHovered) return;
+    toastHovered = true;
+    clearTimeout(toastT);
+    toastRemain = Math.max(400, toastRemain - (Date.now() - toastStartedAt));
+  };
+  const resumeCdToast = () => {
+    if (!toastHovered) return;
+    toastHovered = false;
+    if (toastEl && !toastEl.hidden) scheduleCdToastHide(toastRemain);
+  };
+  toastEl?.addEventListener("mouseenter", pauseCdToast);
+  toastEl?.addEventListener("pointerenter", pauseCdToast);
+  toastEl?.addEventListener("mouseleave", resumeCdToast);
+  toastEl?.addEventListener("pointerleave", resumeCdToast);
 
   function showToast(msg, dur = 4000, onUndo = null) {
     if (!toastEl || !toastMsg) return;
     clearTimeout(toastT);
+    toastHovered = false;
     undoCb = onUndo;
     toastMsg.textContent = msg;
     if (toastUndo) {
@@ -36,7 +66,7 @@
     toastEl.hidden = false;
     void toastEl.offsetWidth;
     toastEl.classList.add("timing");
-    toastT = setTimeout(() => { toastEl.hidden = true; undoCb = null; }, dur);
+    scheduleCdToastHide(dur);
   }
   toastUndo?.addEventListener("click", () => {
     clearTimeout(toastT);
@@ -118,7 +148,7 @@
   function applyTexts() {
     const ar = isAr();
     const map = {
-      cdContactWatermark: ar ? "تواصل" : "Contact",
+      cdSupportHeading: ar ? "الدعم المباشر لفريق CODEV" : "CODEV Live Support",
       cdSupportSub: ar ? "تحدث مباشرة مع فريق CODEV — سيرد عليك أحد أعضاء الفريق أو حمزة قريبًا." : "Chat live with the CODEV team — a team member or Hamza will reply shortly.",
       cdConvListTitle: ar ? "المحادثات" : "Conversations",
       cdWelcomeTitle: ar ? "كيف يمكن لفريق CODEV مساعدتك؟" : "How can the CODEV team help you?",
@@ -126,10 +156,7 @@
       cdRecentsLabel: ar ? "الأخيرة" : "Recents",
       cdRailRecentsLabel: ar ? "الأخيرة" : "Recents"
     };
-    const cm = document.getElementById("cdContactWatermark");
-    if (cm) { cm.textContent = map.cdContactWatermark; cm.setAttribute("data-bg", map.cdContactWatermark); }
     Object.entries(map).forEach(([id, txt]) => {
-      if (id === "cdContactWatermark") return;
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
     });
@@ -140,20 +167,22 @@
     const cdMap = ar ? {
       signInBtn: "تسجيل الدخول", menuAccount: "الملف الشخصي", menuSettings: "الإعدادات",
       teamRespondersMenu: "أعضاء فريق الدعم", menuSignOut: "تسجيل الخروج", newConvBtn: "محادثة جديدة",
+      allFilter: "الكل", bannedFilter: "المحظورين",
       stepOpened: "اتفتحت", stepReviewing: "قيد المراجعة", stepReplied: "اترد عليك",
       topicWeb: "تطوير موقع/تطبيق", topicApps: "منتجات Codev", topicCollab: "تعاون معنا", topicIdea: "استفسار عام",
       cardEmailLabel: "البريد الإلكتروني", cardWaLabel: "واتساب", cardWaSub: "تواصل عبر واتساب",
       cardLocLabel: "الموقع", cardLocSub: "الجيزة، مصر",
       profileTitle: "الملف الشخصي", profileSub: "إدارة بيانات حسابك وصورتك.", emailLabel: "البريد / الحساب",
       nameInAppLabel: "الاسم في الموقع", cancelBtn: "إلغاء", saveNameBtn: "حفظ الاسم",
-      settingsTitle: "الإعدادات", settingsDesc: "المظهر واللغة وإعدادات الحساب المتزامنة.",
+      settingsTitle: "الإعدادات", settingsDesc: "تفضيلات المظهر واللغة والحساب المتزامنة بين كل أجهزتك.",
       sectionAppearance: "المظهر", themeLabel: "الوضع", themeSub: "التبديل بين الوضع الداكن والفاتح.",
-      sectionLanguage: "اللغة", langLabel: "اللغة", langSub: "اختر واجهة عربية أو إنجليزية.",
-      faqTitle: "الأسئلة الشائعة", continueGoogle: "المتابعة بحساب جوجل", usePhoneOrEmail: "استخدام الهاتف أو الإيميل", backBtn: "رجوع",
-      teamOverviewTitle: "صندوق رسائل فريق CODEV", teamOverviewDesc: "اختر محادثة من الأخيرة أو القائمة للرد بصفتك من فريق CODEV أو المؤسس."
+      sectionLanguage: "اللغة", langLabel: "اللغة", langSub: "تبديل الواجهة بين العربية والإنجليزية.",
+      faqTitle: "أسئلة بتتكرر", continueGoogle: "المتابعة باستخدام Google", usePhoneOrEmail: "استخدام الهاتف أو البريد", backBtn: "رجوع",
+      teamOverviewTitle: "لوحة إدارة دعم CODEV", teamOverviewDesc: "اختر محادثة من القائمة أو الأخيرة للرد باسم فريق CODEV أو المؤسس."
     } : {
       signInBtn: "Sign in", menuAccount: "Profile", menuSettings: "Settings",
       teamRespondersMenu: "Team Responders", menuSignOut: "Sign Out", newConvBtn: "New Chat",
+      allFilter: "All", bannedFilter: "Banned",
       stepOpened: "Opened", stepReviewing: "Reviewing", stepReplied: "Replied",
       topicWeb: "Build Website", topicApps: "Codev Apps", topicCollab: "Collaborate", topicIdea: "Question",
       cardEmailLabel: "Email", cardWaLabel: "WhatsApp", cardWaSub: "Chat on WhatsApp",
@@ -164,8 +193,16 @@
       sectionAppearance: "APPEARANCE", themeLabel: "Theme", themeSub: "Switch between Obsidian Dark and Light mode.",
       sectionLanguage: "LANGUAGE", langLabel: "Language", langSub: "Choose English or Arabic interface.",
       faqTitle: "FREQUENTLY ASKED QUESTIONS", continueGoogle: "Continue with Google", usePhoneOrEmail: "Use phone or email", backBtn: "Back",
-      teamOverviewTitle: "CODEV Team Inbox", teamOverviewDesc: "Select a conversation from Recents or the menu to respond as CODEV Team or Founder."
+      teamOverviewTitle: "CODEV Support Console", teamOverviewDesc: "Select a conversation from Recents or the menu to respond as CODEV Team or Founder."
     };
+    const emTab = document.getElementById("cdEmailTabBtn");
+    const phTab = document.getElementById("cdPhoneTabBtn");
+    if (emTab) emTab.textContent = ar ? "البريد" : "Email";
+    if (phTab) phTab.textContent = ar ? "الهاتف" : "Phone";
+    const authT = document.getElementById("cdAuthTitle");
+    const authS = document.getElementById("cdAuthSub");
+    if (authT) authT.textContent = ar ? "تسجيل الدخول في CODEV" : "Sign in to CODEV Studio";
+    if (authS) authS.textContent = ar ? "سجل الدخول للتحدث مباشرة مع فريق CODEV." : "Chat directly with our official team members.";
     document.querySelectorAll("[data-cd]").forEach((el) => {
       const k = el.getAttribute("data-cd");
       if (cdMap[k] !== undefined) el.textContent = cdMap[k];
@@ -416,7 +453,7 @@
         outerAvHtml = ph ? `<img class="cd-outer-av" src="${esc(ph)}" alt=""/>` : `<span class="cd-outer-av">${esc(nm[0].toUpperCase())}</span>`;
         senderHtml = `<div class="cd-sender"><span>${esc(nm)}</span></div>`;
       }
-      const canMod = Boolean(m.id && (amTeam || (meUid && m.senderUid === meUid)));
+      const canMod = Boolean(m.id && (chat.isFounder() || (meUid && m.senderUid === meUid)));
       const acts = canMod
         ? `<div class="cd-msg-actions">${m.text ? `<button type="button" class="cd-act-btn edit" data-cd-edit="${esc(m.id)}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="cd-act-btn del" data-cd-del="${esc(m.id)}"><i class="fa-solid fa-trash"></i></button></div>`
         : "";
@@ -526,6 +563,8 @@
     stepper.querySelectorAll(".step-node").forEach((n, i) => { n.classList.toggle("done", i < idx || (i === idx && tk.status === "replied")); n.classList.toggle("active", i === idx); });
     stepper.querySelectorAll(".step-line").forEach((l, i) => l.classList.toggle("done", i < idx));
     staffBar.hidden = !chat.isTeam();
+    const rnBtn = document.getElementById("cdRenameTicketBtn");
+    if (rnBtn) rnBtn.hidden = !chat.isTeam();
     const pinBtn = document.getElementById("cdPinBtn");
     if (pinBtn) {
       pinBtn.classList.toggle("is-active", Boolean(tk.pinned));
@@ -541,11 +580,29 @@
     chat.watchMessages(id, renderMsgs);
   }
 
+  function sendCodevEmailPing(title, text) {
+    const u = chat.getUser();
+    if (!u || chat.isTeam()) return;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
+        subject: `[CODEV Support] ${title}`,
+        username: u.displayName || "Visitor",
+        email: u.email || "visitor@codev.studio",
+        Message: `${text || "[Attachment]"}\n\nFrom: ${u.displayName || "Visitor"} (${u.email || u.phoneNumber || ""})\nhttps://hamza-gamal.github.io/codev/#contact`
+      })
+    }).catch(() => {});
+  }
+
   document.getElementById("cdNewSendBtn")?.addEventListener("click", async () => {
     if (!chat.getUser()) { openAuth(false); return; }
     const p = newC.payload();
+    const titleVal = (topicIn?.value || "").trim() || (isAr() ? "استفسار لفريق CODEV" : "CODEV Inquiry");
     try {
-      const created = await chat.createTicket({ title: (topicIn?.value || "").trim() || (isAr() ? "استفسار لفريق CODEV" : "CODEV Inquiry"), senderPhoto: customAvatar || chat.getUser()?.photoURL || "", ...p });
+      const created = await chat.createTicket({ title: titleVal, senderPhoto: customAvatar || chat.getUser()?.photoURL || "", ...p });
+      sendCodevEmailPing(titleVal, p.text);
       if (topicIn) topicIn.value = "";
       newC.clear();
       showToast(isAr() ? "تم إرسال رسالتك لفريق CODEV بنجاح!" : "Message sent to CODEV team!");
@@ -557,16 +614,43 @@
     e.preventDefault();
     if (!activeId || !chat.getUser()) return;
     const p = repC.payload();
+    const tk = tickets.find((x) => x.id === activeId);
     repC.clear();
-    try { await chat.sendMessage(activeId, { ...p, senderPhoto: customAvatar || chat.getUser()?.photoURL || "" }); } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
+    try {
+      await chat.sendMessage(activeId, { ...p, senderPhoto: customAvatar || chat.getUser()?.photoURL || "" });
+      sendCodevEmailPing(tk?.title || "Reply", p.text);
+    } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
   });
 
   const resetStarter = () => {
     activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
+    const rnBtn = document.getElementById("cdRenameTicketBtn");
+    if (rnBtn) rnBtn.hidden = true;
     if (statusPill) statusPill.hidden = true;
     hub.classList.remove("side-open");
     applyTexts();
   };
+  document.getElementById("cdRenameTicketBtn")?.addEventListener("click", () => {
+    if (!activeId || !chat.isTeam()) return;
+    const titleEl = document.getElementById("cdActiveTitle"), rnBtn = document.getElementById("cdRenameTicketBtn");
+    const tk = tickets.find((x) => x.id === activeId);
+    if (!titleEl || !tk || titleEl.parentElement?.querySelector(".cd-rename-input")) return;
+    const oldT = tk.title || titleEl.textContent || "";
+    titleEl.hidden = true; rnBtn.hidden = true;
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.className = "cd-rename-input"; inp.value = oldT; inp.maxLength = 120;
+    titleEl.before(inp); inp.focus(); inp.select();
+    const finish = async (save) => {
+      const next = (inp.value || "").trim();
+      inp.remove(); titleEl.hidden = false; rnBtn.hidden = false;
+      if (save && next && next !== oldT) {
+        try { await chat.renameTicket(activeId, next); titleEl.textContent = next; showToast(isAr() ? "تم تغيير عنوان المحادثة" : "Conversation renamed"); }
+        catch { showToast(isAr() ? "تعذر تغيير العنوان" : "Could not rename"); }
+      }
+    };
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); finish(true); } if (ev.key === "Escape") { ev.preventDefault(); finish(false); } });
+    inp.addEventListener("blur", () => finish(true), { once: true });
+  });
   document.getElementById("cdRailNewBtn")?.addEventListener("click", resetStarter);
   document.getElementById("cdHeadNewBtn")?.addEventListener("click", resetStarter);
   document.getElementById("cdSideNewBtn")?.addEventListener("click", resetStarter);

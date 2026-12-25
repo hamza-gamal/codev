@@ -331,6 +331,14 @@
     await ticketsRef()?.doc(ticketId).update({ pinned: Boolean(pinned) });
   }
 
+  async function renameTicket(ticketId, nextTitle) {
+    const u = getActiveUser();
+    if (!u || !isTeamResponder(u)) return;
+    const clean = String(nextTitle || "").trim().slice(0, 120);
+    if (!clean || !ticketId) return;
+    await ticketsRef()?.doc(ticketId).update({ title: clean, updatedAt: Date.now() });
+  }
+
   async function editMessage(ticketId, messageId, newText) {
     const u = getActiveUser();
     if (!u) throw new Error("auth-required");
@@ -423,6 +431,6 @@
     watchTickets, stopTickets, watchMessages, stopMsgs, watchPrefs, stopPrefs, savePrefs, watchBan, stopBan,
     isBanned: () => Boolean(currentBan),
     listStaffMembers, addStaffMember, removeStaffMember,
-    setUserBanned, setPinned, markTicketSeen, createTicket, sendMessage, editMessage, deleteMessage, loadChunkedMedia
+    setUserBanned, setPinned, renameTicket, markTicketSeen, createTicket, sendMessage, editMessage, deleteMessage, loadChunkedMedia
   };
 })();

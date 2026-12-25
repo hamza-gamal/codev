@@ -28,7 +28,7 @@
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <div class="codev-intro" id="codevIntro">
@@ -352,11 +352,42 @@
       <a href="./about/" class="btn btn-primary" data-i18n="ctaStoryBtn">Read About Codev →</a>
     </section>
 
-    <!-- Contact & CODEV Live Team Support Section (matching HG Portfolio layout) -->
-    <section class="cd-contact-section" id="contact">
-      <div class="cd-contact-header" id="team-support">
-        <h2 class="cd-title-section" id="cdContactWatermark" data-bg="Contact">Contact</h2>
-        <p id="cdSupportSub">Chat live with the CODEV team — a team member or Hamza will reply shortly.</p>
+    <!-- Contact & CODEV Live Team Support Section (Unique CODEV Layout: Top Cards + Full Chat Hub) -->
+    <section class="section cd-contact-section" id="contact">
+      <div class="section-header" id="team-support">
+        <div>
+          <h2 class="section-title" id="cdSupportHeading">CODEV Live Support</h2>
+          <p class="section-sub" id="cdSupportSub">Chat live with the CODEV team — a team member or Hamza will reply shortly.</p>
+        </div>
+      </div>
+
+      <!-- Contact Cards Horizontally on Top -->
+      <div class="cd-contactme cd-contactme-top">
+        <a target="_blank" href="mailto:hamzagamaldev@gmail.com" class="cd-data-contact">
+          <div class="cd-elp">
+            <div class="cd-icon-contact"><i class="fa-regular fa-envelope"></i></div>
+            <div class="cd-elp-text">
+              <span class="cd-title-contact" data-cd="cardEmailLabel">Email</span>
+              <span class="cd-link-contact">hamzagamaldev@gmail.com</span>
+            </div>
+          </div>
+        </a>
+        <a target="_blank" href="https://wa.me/201554942985" class="cd-data-contact">
+          <div class="cd-elp">
+            <div class="cd-icon-contact"><i class="fa-brands fa-whatsapp"></i></div>
+            <div class="cd-elp-text">
+              <span class="cd-title-contact" data-cd="cardWaLabel">WhatsApp</span>
+              <span class="cd-link-contact" data-cd="cardWaSub">Chat on WhatsApp</span>
+            </div>
+          </div>
+        </a>
+        <div class="cd-elp cd-location-card">
+          <div class="cd-icon-contact"><i class="fa-solid fa-location-dot"></i></div>
+          <div class="cd-elp-text">
+            <span class="cd-title-contact" data-cd="cardLocLabel">Location</span>
+            <span class="cd-link-contact" data-cd="cardLocSub">Giza , Egypt</span>
+          </div>
+        </div>
       </div>
 
       <div class="cd-contact-grid">
@@ -405,10 +436,10 @@
               <input type="search" id="cdSearchInput" placeholder="Search conversations..." />
             </div>
             <div class="cd-filter-row" id="cdFilterTabs">
-              <button type="button" class="cd-flt active" data-filter="all">All</button>
-              <button type="button" class="cd-flt" data-filter="unanswered">Reviewing</button>
-              <button type="button" class="cd-flt" data-filter="replied">Replied</button>
-              <button type="button" class="cd-flt" data-filter="banned" data-staff-only hidden>Banned</button>
+              <button type="button" class="cd-flt active" data-filter="all" data-cd="allFilter">All</button>
+              <button type="button" class="cd-flt" data-filter="unanswered" data-cd="stepReviewing">Reviewing</button>
+              <button type="button" class="cd-flt" data-filter="replied" data-cd="stepReplied">Replied</button>
+              <button type="button" class="cd-flt" data-filter="banned" data-cd="bannedFilter" data-staff-only hidden>Banned</button>
             </div>
             <div class="cd-tickets-list" id="cdTicketsList"></div>
           </aside>
@@ -418,7 +449,10 @@
               <div class="cd-head-left">
                 <button type="button" class="cd-mob-menu" id="cdHeadMenuBtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
                 <div class="cd-title-meta">
-                  <h3 id="cdActiveTitle">CODEV Team Support</h3>
+                  <div class="cd-title-row">
+                    <h3 id="cdActiveTitle">CODEV Team Support</h3>
+                    <button type="button" class="cd-rename-btn" id="cdRenameTicketBtn" title="Rename Conversation" hidden><i class="fa-solid fa-pen"></i></button>
+                  </div>
                   <span id="cdActiveMeta">A CODEV team member or Hamza will reply soon</span>
                 </div>
               </div>
@@ -572,36 +606,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Exact Portfolio Contact Cards Stack -->
-        <div class="cd-contactme">
-          <a target="_blank" href="mailto:hamzagamaldev@gmail.com" class="cd-data-contact">
-            <div class="cd-elp">
-              <div class="cd-icon-contact"><i class="fa-regular fa-envelope"></i></div>
-              <div class="cd-elp-text">
-                <span class="cd-title-contact" data-cd="cardEmailLabel">Email</span>
-                <span class="cd-link-contact">hamzagamaldev@gmail.com</span>
-              </div>
-            </div>
-          </a>
-          <a target="_blank" href="https://wa.me/201554942985" class="cd-data-contact">
-            <div class="cd-elp">
-              <div class="cd-icon-contact"><i class="fa-brands fa-whatsapp"></i></div>
-              <div class="cd-elp-text">
-                <span class="cd-title-contact" data-cd="cardWaLabel">WhatsApp</span>
-                <span class="cd-link-contact" data-cd="cardWaSub">Chat on WhatsApp</span>
-              </div>
-            </div>
-          </a>
-          <div class="cd-elp cd-location-card">
-            <div class="cd-icon-contact"><i class="fa-solid fa-location-dot"></i></div>
-            <div class="cd-elp-text">
-              <span class="cd-title-contact" data-cd="cardLocLabel">Location</span>
-              <span class="cd-link-contact" data-cd="cardLocSub">Giza , Egypt</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- Portfolio-Matched Footer -->
@@ -1025,9 +1029,9 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="./script.js?v=5"></script>
+  <script src="./script.js?v=6"></script>
   <script type="module" src="./js/network-ui.js"></script>
-  <script src="./codev-chat.js?v=3"></script>
-  <script src="./codev-support-ui.js?v=3"></script>
+  <script src="./codev-chat.js?v=4"></script>
+  <script src="./codev-support-ui.js?v=4"></script>
 </body>
 </html>
