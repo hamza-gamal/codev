@@ -27,7 +27,8 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <div class="codev-intro" id="codevIntro">
@@ -63,6 +64,9 @@
         <li><a href="#network" data-i18n="navNetwork">Network</a></li>
         <li><a href="./about/" data-i18n="navAbout">About</a></li>
         <li><a href="#contact" class="nav-cta" data-i18n="navStartProject">Start a Project</a></li>
+        <li class="cd-mob-nav-only"><a href="javascript:void(0)" id="cdMobAccountLink"><i class="fa-solid fa-user"></i> <span id="cdMobAccountText" data-cd="signInBtn">Sign in</span></a></li>
+        <li class="cd-mob-nav-only"><a href="javascript:void(0)" id="cdMobSettingsLink"><i class="fa-solid fa-gear"></i> <span data-cd="menuSettings">Settings</span></a></li>
+        <li class="cd-mob-nav-only" id="cdMobSignOutLi" hidden><a href="javascript:void(0)" id="cdMobSignOutLink" style="color:#f87171;"><i class="fa-solid fa-right-from-bracket"></i> <span data-cd="menuSignOut">Sign Out</span></a></li>
       </ul>
 
       <div class="nav-right">
@@ -370,6 +374,15 @@
             <button type="button" class="cd-rail-btn" id="cdRailSearchBtn" data-tooltip="Search" aria-label="Search">
               <i class="fa-solid fa-magnifying-glass"></i>
             </button>
+            <div class="cd-rail-recents-wrap" id="cdRailRecentsWrap" hidden>
+              <button type="button" class="cd-rail-btn" id="cdRailRecentsBtn" data-tooltip="Recents" aria-label="Recents">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </button>
+              <div class="cd-rail-recents-popover" id="cdRailRecentsPopover" hidden>
+                <div class="cd-rrp-head" id="cdRailRecentsLabel">Recents</div>
+                <div class="cd-rrp-list" id="cdRailRecentsList"></div>
+              </div>
+            </div>
           </div>
           <div class="cd-drawer-scrim" id="cdDrawerScrim" hidden></div>
 
@@ -455,6 +468,21 @@
 
             <!-- New Ticket Starter -->
             <div class="cd-new-wrap" id="cdNewWrap">
+              <div class="cd-team-overview" id="cdTeamOverviewBox" hidden>
+                <div class="cd-aov-head">
+                  <i class="fa-solid fa-shield-halved"></i>
+                  <div>
+                    <h4 data-cd="teamOverviewTitle">CODEV Team Inbox</h4>
+                    <p data-cd="teamOverviewDesc">Select a conversation from Recents or the menu to respond as CODEV Team or Founder.</p>
+                  </div>
+                </div>
+                <div class="cd-recents-wrap boss-only" id="cdTeamRecentsWrap" hidden>
+                  <div class="cd-recents-head"><i class="fa-solid fa-clock-rotate-left"></i> <span id="cdRecentsLabel">Recents</span></div>
+                  <div class="cd-recents-list" id="cdTeamRecentsList"></div>
+                </div>
+              </div>
+
+              <div id="cdVisitorStartWrap">
               <div class="cd-welcome-box">
                 <h4 id="cdWelcomeTitle">How can the CODEV team help you?</h4>
                 <p id="cdWelcomeDesc">Wait for a response from one of our official CODEV team members or Hamza Gamal.</p>
@@ -477,11 +505,6 @@
                   <span class="cd-tc-icon"><i class="fa-regular fa-lightbulb"></i></span>
                   <strong data-cd="topicIdea">Question</strong>
                 </button>
-              </div>
-
-              <div class="cd-recents-wrap" id="cdRecentsWrap" hidden>
-                <div class="cd-recents-head"><i class="fa-solid fa-clock-rotate-left"></i> <span id="cdRecentsLabel">Recents</span></div>
-                <div class="cd-recents-list" id="cdRecentsList"></div>
               </div>
 
               <div class="cd-banned-lock" id="cdNewBannedLock" hidden>
@@ -512,6 +535,7 @@
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
 
@@ -1001,9 +1025,9 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="./script.js?v=4"></script>
+  <script src="./script.js?v=5"></script>
   <script type="module" src="./js/network-ui.js"></script>
-  <script src="./codev-chat.js?v=2"></script>
-  <script src="./codev-support-ui.js?v=2"></script>
+  <script src="./codev-chat.js?v=3"></script>
+  <script src="./codev-support-ui.js?v=3"></script>
 </body>
 </html>
