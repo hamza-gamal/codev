@@ -850,14 +850,9 @@
         const next = (inp?.value || "").trim();
         if (!next || next === oldTxt) { cancel(); return; }
         try { await chat.editMessage(activeId, mid, next); showToast(isAr() ? "تم تعديل الرسالة" : "Message updated"); }
-        catch (err) {
+        catch {
           cancel();
-          const code = String(err?.code || "").toLowerCase();
-          if (chat.isTeam() && code.includes("permission")) {
-            showToast(isAr() ? "تعديل الرسائل يحتاج نشر firestore.rules الجديدة في Firebase Console" : "Publish updated firestore.rules in Firebase Console to enable editing.", 5200);
-          } else {
-            showToast(isAr() ? "تعذر تعديل الرسالة" : "Could not edit message");
-          }
+          showToast(isAr() ? "تعذر تعديل الرسالة" : "Could not edit message");
         }
       };
       box.querySelector(".cancel")?.addEventListener("click", cancel);
