@@ -221,6 +221,7 @@
     document.getElementById("cdManageStaffBtn")?.setAttribute("data-tooltip", ar ? "أعضاء الفريق" : "Team Members");
     document.getElementById("cdQuickReplyBtn")?.setAttribute("data-tooltip", ar ? "رد سريع" : "Quick Reply");
     renderFaqs();
+    renderLists();
   }
 
   function isVideo(f) { return String(f.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi)$/i.test(f.name || ""); }
@@ -285,9 +286,17 @@
 
     const VOICE_SVG = '<svg viewBox="0 0 20 16" width="15" height="13"><rect x="1.5" y="5" width="2.2" height="6" rx="1.1" fill="currentColor"/><rect x="5.2" y="2" width="2.2" height="12" rx="1.1" fill="currentColor"/><rect x="8.9" y="4" width="2.2" height="8" rx="1.1" fill="currentColor"/><rect x="12.6" y="1.5" width="2.2" height="13" rx="1.1" fill="currentColor"/><rect x="16.3" y="4.5" width="2.2" height="7" rx="1.1" fill="currentColor"/></svg>';
 
+    function syncContentClass() {
+      const cnt = state.images.length + state.videos.length + state.audioFiles.length + state.files.length + state.audios.length;
+      const hasTxt = Boolean((txtIn?.value || "").trim());
+      pill?.classList.toggle("has-attachment", cnt > 0);
+      pill?.classList.toggle("has-content", hasTxt || cnt > 0);
+    }
+
     function render() {
       const cnt = state.images.length + state.videos.length + state.audioFiles.length + state.files.length + state.audios.length;
       pending.hidden = cnt === 0;
+      syncContentClass();
       const lines = [];
       if (state.images.length || state.videos.length) {
         lines.push('<div class="cd-pending-sub">' +
@@ -344,6 +353,7 @@
       render();
     }
 
+    txtIn?.addEventListener("input", syncContentClass);
     imgIn?.addEventListener("change", async (e) => { await handleFiles(e.target.files); e.target.value = ""; });
     fileIn?.addEventListener("change", async (e) => { await handleFiles(e.target.files); e.target.value = ""; });
 
@@ -425,14 +435,24 @@
     }
   });
 
+  let lastMsgs = [];
+  function isVisitorMsgLocked(msgId) {
+    if (chat.isTeam()) return false;
+    const idx = lastMsgs.findIndex((x) => x.id === msgId);
+    if (idx === -1) return false;
+    return lastMsgs.slice(idx + 1).some((later) => later.senderRole === "founder" || later.senderRole === "admin" || later.senderRole === "staff");
+  }
+
   function renderMsgs(msgs) {
     if (!msgsEl) return;
+    lastMsgs = Array.isArray(msgs) ? msgs : [];
     const tk = tickets.find((x) => x.id === activeId);
     const seen = Boolean(tk?.seenByAdmin || tk?.status === "replied");
     const seenAt = Number(tk?.seenByAdminAt || 0);
     const meUid = chat.getUser()?.uid || "";
     const amTeam = chat.isTeam();
-    msgsEl.innerHTML = msgs.map((m) => {
+    const amFounder = chat.isFounder();
+    msgsEl.innerHTML = msgs.map((m, idx) => {
       const founderMsg = m.senderRole === "founder" || m.senderRole === "admin";
       const staffMsg = m.senderRole === "staff";
       const teamSide = founderMsg || staffMsg;
@@ -453,7 +473,8 @@
         outerAvHtml = ph ? `<img class="cd-outer-av" src="${esc(ph)}" alt=""/>` : `<span class="cd-outer-av">${esc(nm[0].toUpperCase())}</span>`;
         senderHtml = `<div class="cd-sender"><span>${esc(nm)}</span></div>`;
       }
-      const canMod = Boolean(m.id && (chat.isFounder() || (meUid && m.senderUid === meUid)));
+      const hasTeamReplyAfter = !amTeam && msgs.slice(idx + 1).some((later) => later.senderRole === "founder" || later.senderRole === "admin" || later.senderRole === "staff");
+      const canMod = Boolean(m.id && (amFounder || (meUid && m.senderUid === meUid && (amTeam || !hasTeamReplyAfter))));
       const acts = canMod
         ? `<div class="cd-msg-actions">${m.text ? `<button type="button" class="cd-act-btn edit" data-cd-edit="${esc(m.id)}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="cd-act-btn del" data-cd-del="${esc(m.id)}"><i class="fa-solid fa-trash"></i></button></div>`
         : "";
@@ -550,7 +571,7 @@
       return;
     }
     activeId = id;
-    hub.classList.remove("side-open");
+    setCdSideOpen(false);
     newWrap.hidden = true; msgsWrap.hidden = false; stepper.hidden = false;
     document.getElementById("cdActiveTitle").textContent = tk.title;
     document.getElementById("cdActiveMeta").textContent = `#${tk.ticketNumber} • ${tk.visitorName}`;
@@ -622,12 +643,17 @@
     } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
   });
 
+  function setCdSideOpen(open) {
+    hub?.classList.toggle("side-open", Boolean(open));
+    const scrim = document.getElementById("cdDrawerScrim");
+    if (scrim) scrim.hidden = !Boolean(open);
+  }
   const resetStarter = () => {
     activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
     const rnBtn = document.getElementById("cdRenameTicketBtn");
     if (rnBtn) rnBtn.hidden = true;
     if (statusPill) statusPill.hidden = true;
-    hub.classList.remove("side-open");
+    setCdSideOpen(false);
     applyTexts();
   };
   document.getElementById("cdRenameTicketBtn")?.addEventListener("click", () => {
@@ -654,11 +680,11 @@
   document.getElementById("cdRailNewBtn")?.addEventListener("click", resetStarter);
   document.getElementById("cdHeadNewBtn")?.addEventListener("click", resetStarter);
   document.getElementById("cdSideNewBtn")?.addEventListener("click", resetStarter);
-  document.getElementById("cdRailSidebarBtn")?.addEventListener("click", () => hub.classList.toggle("side-open"));
-  document.getElementById("cdRailSearchBtn")?.addEventListener("click", () => { hub.classList.add("side-open"); setTimeout(() => searchIn?.focus(), 140); });
-  document.getElementById("cdHeadMenuBtn")?.addEventListener("click", () => hub.classList.toggle("side-open"));
-  document.getElementById("cdCloseSideBtn")?.addEventListener("click", () => hub.classList.remove("side-open"));
-  document.getElementById("cdDrawerScrim")?.addEventListener("click", () => hub.classList.remove("side-open"));
+  document.getElementById("cdRailSidebarBtn")?.addEventListener("click", () => setCdSideOpen(!hub.classList.contains("side-open")));
+  document.getElementById("cdRailSearchBtn")?.addEventListener("click", () => { setCdSideOpen(true); setTimeout(() => searchIn?.focus(), 140); });
+  document.getElementById("cdHeadMenuBtn")?.addEventListener("click", () => setCdSideOpen(!hub.classList.contains("side-open")));
+  document.getElementById("cdCloseSideBtn")?.addEventListener("click", () => setCdSideOpen(false));
+  document.getElementById("cdDrawerScrim")?.addEventListener("click", () => setCdSideOpen(false));
   searchIn?.addEventListener("input", renderLists);
 
   document.getElementById("cdTopicCards")?.addEventListener("click", (e) => {
@@ -673,6 +699,10 @@
   msgsEl?.addEventListener("click", async (e) => {
     const dBtn = e.target.closest("[data-cd-del]");
     if (dBtn && activeId) {
+      if (isVisitorMsgLocked(dBtn.dataset.cdDel)) {
+        showToast(isAr() ? "لا يمكن حذف رسالة بعد الرد عليها" : "Cannot delete a message after a reply");
+        return;
+      }
       const ok = await showConfirm({ title: isAr() ? "حذف الرسالة" : "Delete Message", msg: isAr() ? "هل تريد حذف هذه الرسالة نهائيًا؟" : "Delete this message permanently?", okLabel: isAr() ? "حذف" : "Delete" });
       if (!ok) return;
       try { await chat.deleteMessage(activeId, dBtn.dataset.cdDel); showToast(isAr() ? "تم حذف الرسالة" : "Message deleted"); }
@@ -681,6 +711,10 @@
     }
     const eBtn = e.target.closest("[data-cd-edit]");
     if (eBtn && activeId) {
+      if (isVisitorMsgLocked(eBtn.dataset.cdEdit)) {
+        showToast(isAr() ? "لا يمكن تعديل رسالة بعد الرد عليها" : "Cannot edit a message after a reply");
+        return;
+      }
       const bub = eBtn.closest(".cd-msg-row")?.querySelector(".cd-bubble") || eBtn.closest(".cd-bubble"), txtEl = bub?.querySelector(".cd-msg-text"), mid = eBtn.dataset.cdEdit;
       if (!bub || !txtEl || bub.querySelector(".cd-inline-edit")) return;
       const oldTxt = txtEl.dataset.raw || "";
@@ -934,8 +968,13 @@
     if (mobOut) mobOut.hidden = !u;
     document.getElementById("cdManageStaffBtn").hidden = !founder;
     document.getElementById("cdNpdStaffBtn").hidden = !founder;
-    document.getElementById("cdRolePill").hidden = !team;
-    document.getElementById("cdRolePill").textContent = founder ? (isAr() ? "المؤسس (أحمر)" : "Founder") : (isAr() ? "عضو فريق (أخضر)" : "CODEV Team");
+    const rolePill = document.getElementById("cdRolePill");
+    if (rolePill) {
+      rolePill.hidden = !team;
+      rolePill.classList.toggle("is-staff", team && !founder);
+      rolePill.classList.toggle("is-founder", founder);
+      rolePill.textContent = founder ? (isAr() ? "الإدارة (✓)" : "Management ✓") : (isAr() ? "فريق CODEV (✓)" : "CODEV Team ✓");
+    }
     document.querySelectorAll("[data-staff-only]").forEach((el) => { el.hidden = !team; });
     if (u) {
       chat.watchBan(() => renderLists());
