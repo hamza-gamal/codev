@@ -27,7 +27,7 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div class="codev-intro" id="codevIntro">
@@ -66,55 +66,47 @@
       </ul>
 
       <div class="nav-right">
-        <div class="nav-prefs">
-          <button type="button" class="pref-icon-btn" id="siteThemeToggle" aria-label="Switch to Light Mode" title="Switch to Light Mode">
-            <!-- Crisp filled Sun icon (Dark Mode -> switch to Light) -->
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="12" y1="2.2" x2="12" y2="4.4" />
-                <line x1="12" y1="19.6" x2="12" y2="21.8" />
-                <line x1="2.2" y1="12" x2="4.4" y2="12" />
-                <line x1="19.6" y1="12" x2="21.8" y2="12" />
-                <line x1="5.07" y1="5.07" x2="6.63" y2="6.63" />
-                <line x1="17.37" y1="17.37" x2="18.93" y2="18.93" />
-                <line x1="18.93" y1="5.07" x2="17.37" y2="6.63" />
-                <line x1="6.63" y1="17.37" x2="5.07" y2="18.93" />
-              </g>
-            </svg>
-            <!-- Filled crescent moon (Light Mode -> switch to Dark) -->
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
-            </svg>
+        <div class="cd-account-wrap" id="cdAccountWrap">
+          <button type="button" class="codev-auth-nav-btn" id="codevNavAuthBtn" aria-expanded="false" aria-label="Account Menu">
+            <span class="codev-nav-av" id="codevNavAv"><i class="fa-solid fa-user"></i></span>
           </button>
-
-          <div class="lang-dropdown" id="langDropdown">
-            <button type="button" class="lang-dropdown-btn" id="siteLangToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language">
-              <svg class="lang-badge-icon" viewBox="0 0 24 18" fill="none" aria-hidden="true">
-                <rect x="0.5" y="0.5" width="23" height="17" rx="3.5" fill="currentColor" fill-opacity="0.92"/>
-                <path d="M4.2 13L6.6 5.2H8.1L10.5 13H9L8.4 11H6.2L5.6 13H4.2ZM6.6 9.7H8L7.3 7.1L6.6 9.7Z" fill="var(--bg)"/>
-                <path d="M12.5 6.4H19.5V7.7H17.8C17.4 9.2 16.6 10.5 15.6 11.4C16.5 12 17.6 12.4 18.8 12.6L18.2 13.9C16.8 13.6 15.6 13.1 14.6 12.3C13.7 13 12.7 13.5 11.6 13.9L11 12.6C12 12.3 12.9 11.9 13.6 11.3C12.9 10.5 12.4 9.5 12 8.4H13.4C13.7 9.2 14.1 9.9 14.6 10.5C15.4 9.8 16 8.8 16.3 7.7H12.5V6.4ZM15.2 4.3H16.6V5.8H15.2V4.3Z" fill="var(--bg)"/>
-              </svg>
-              <span id="currentLangLabel">English</span>
-              <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div class="lang-dropdown-menu" id="langDropdownMenu" role="listbox" hidden>
-              <button type="button" class="lang-option active" role="option" data-lang-choice="en">
-                <span class="lang-code">US</span>
-                <span>English</span>
+          <div class="cd-nav-dropdown" id="cdNavProfileDropdown" hidden>
+            <div id="cdNpdSignedOutGroup">
+              <button type="button" class="cd-npd-sso" id="cdNpdSsoBtn" hidden>
+                <span class="cd-npd-dot"></span>
+                <span id="cdNpdSsoText">Continue with Codev</span>
               </button>
-              <button type="button" class="lang-option" role="option" data-lang-choice="ar">
-                <span class="lang-code">EG</span>
-                <span>العربية</span>
+              <button type="button" class="cd-npd-primary" id="cdNpdSignInBtn">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span data-cd="signInBtn">Sign in</span>
+              </button>
+              <div class="cd-npd-divider"></div>
+              <button type="button" class="cd-npd-item" id="cdNpdGuestSettingsBtn">
+                <i class="fa-solid fa-gear"></i>
+                <span data-cd="menuSettings">Settings</span>
+              </button>
+            </div>
+            <div id="cdNpdSignedInGroup" hidden>
+              <button type="button" class="cd-npd-item" id="cdNpdAccountBtn">
+                <i class="fa-regular fa-user"></i>
+                <span data-cd="menuAccount">Profile</span>
+              </button>
+              <button type="button" class="cd-npd-item" id="cdNpdSettingsBtn">
+                <i class="fa-solid fa-gear"></i>
+                <span data-cd="menuSettings">Settings</span>
+              </button>
+              <button type="button" class="cd-npd-item" id="cdNpdStaffBtn" hidden>
+                <i class="fa-solid fa-users-gear"></i>
+                <span data-cd="teamRespondersMenu">Team Responders</span>
+              </button>
+              <div class="cd-npd-divider"></div>
+              <button type="button" class="cd-npd-item danger" id="cdNpdSignOutBtn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span data-cd="menuSignOut">Sign Out</span>
               </button>
             </div>
           </div>
         </div>
-        <button type="button" class="codev-auth-nav-btn" id="codevNavAuthBtn" title="Account / Sign in">
-          <span class="codev-nav-av" id="codevNavAv"><i class="fa-solid fa-user"></i></span>
-        </button>
         <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
       </div>
     </nav>
@@ -347,147 +339,7 @@
       </div>
     </section>
 
-    <section class="section codev-support-section" id="team-support">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="cdSupportHeading">CODEV Live Support</h2>
-          <p class="section-sub" id="cdSupportSub">Chat with the CODEV team — Hamza or a team member will respond shortly.</p>
-        </div>
-      </div>
-
-      <div class="cd-hub" id="cdSupportHub">
-        <div class="cd-rail">
-          <button type="button" class="cd-rail-btn" id="cdRailSidebarBtn" title="Conversations"><i class="fa-solid fa-bars"></i></button>
-          <button type="button" class="cd-rail-btn" id="cdRailNewBtn" title="New Conversation"><i class="fa-regular fa-pen-to-square"></i></button>
-        </div>
-        <div class="cd-drawer-scrim" id="cdDrawerScrim" hidden></div>
-
-        <aside class="cd-sidebar" id="cdSidebar">
-          <div class="cd-side-top">
-            <span id="cdConvListTitle">Conversations</span>
-            <button type="button" class="cd-rail-btn small" id="cdCloseSideBtn"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <div class="cd-filter-row" id="cdFilterTabs">
-            <button type="button" class="cd-flt active" data-filter="all">All</button>
-            <button type="button" class="cd-flt" data-filter="unanswered">Reviewing</button>
-            <button type="button" class="cd-flt" data-filter="replied">Replied</button>
-            <button type="button" class="cd-flt" data-filter="banned" data-staff-only hidden>Banned</button>
-          </div>
-          <div class="cd-tickets-list" id="cdTicketsList"></div>
-        </aside>
-
-        <div class="cd-chat-main">
-          <div class="cd-chat-head">
-            <div class="cd-head-left">
-              <button type="button" class="cd-mob-menu" id="cdHeadMenuBtn"><i class="fa-solid fa-bars"></i></button>
-              <div>
-                <h3 id="cdActiveTitle">CODEV Team Support</h3>
-                <span id="cdActiveMeta">A CODEV team member or Hamza will reply soon</span>
-              </div>
-            </div>
-            <div class="cd-head-right">
-              <span class="cd-role-pill" id="cdRolePill" hidden>Team</span>
-              <span class="cd-status-pill" id="cdStatusPill" hidden>Reviewing</span>
-              <button type="button" class="cd-rail-btn small" id="cdManageStaffBtn" title="Team Members" hidden><i class="fa-solid fa-users-gear"></i></button>
-              <button type="button" class="cd-rail-btn small" id="cdHeadNewBtn" title="New Chat"><i class="fa-regular fa-pen-to-square"></i></button>
-            </div>
-          </div>
-
-          <div class="cd-stepper" id="cdStepper" hidden>
-            <div class="step-node"><span class="step-dot"><i class="fa-solid fa-check"></i></span><span data-cd="stepOpened">Opened</span></div>
-            <span class="step-line"></span>
-            <div class="step-node"><span class="step-dot"><i class="fa-solid fa-eye"></i></span><span data-cd="stepReviewing">Reviewing</span></div>
-            <span class="step-line"></span>
-            <div class="step-node"><span class="step-dot"><i class="fa-solid fa-reply"></i></span><span data-cd="stepReplied">Replied</span></div>
-          </div>
-
-          <div class="cd-staff-bar" id="cdStaffBar" hidden>
-            <span data-cd="manageLabel">Team:</span>
-            <button type="button" class="cd-staff-btn" id="cdPinBtn"><i class="fa-solid fa-thumbtack"></i> <span>Pin</span></button>
-            <button type="button" class="cd-staff-btn" id="cdQuickReplyBtn"><i class="fa-solid fa-bolt"></i> <span>Quick Reply</span></button>
-            <button type="button" class="cd-staff-btn warn" id="cdBanBtn"><i class="fa-solid fa-ban"></i> <span>Ban</span></button>
-          </div>
-          <div class="cd-quick-row" id="cdQuickRow" hidden></div>
-
-          <!-- New Ticket Starter -->
-          <div class="cd-new-wrap" id="cdNewWrap">
-            <div class="cd-welcome-box">
-              <h4 id="cdWelcomeTitle">How can the CODEV team help you?</h4>
-              <p id="cdWelcomeDesc">Wait for a response from one of our official CODEV team members or Hamza Gamal.</p>
-            </div>
-
-            <div class="cd-recents-wrap" id="cdRecentsWrap" hidden>
-              <div class="cd-recents-head"><i class="fa-solid fa-clock-rotate-left"></i> <span id="cdRecentsLabel">Recents</span></div>
-              <div class="cd-recents-list" id="cdRecentsList"></div>
-            </div>
-
-            <div class="cd-banned-lock" id="cdNewBannedLock" hidden>
-              <i class="fa-solid fa-ban"></i>
-              <span class="cd-banned-txt">Messaging paused — this account is restricted until unbanned.</span>
-            </div>
-
-            <div class="cd-new-fields" id="cdNewFields">
-              <input type="text" id="cdTopicInput" class="cd-topic-in" placeholder="Topic (e.g. App Support, Collaboration, Custom Work)" maxlength="120" />
-              <div class="cd-composer-pill" id="cdNewPill">
-                <div class="cd-pending-row" id="cdNewPending" hidden></div>
-                <div class="cd-input-row">
-                  <div class="cd-tools">
-                    <label class="cd-tool-btn" title="Attach file / video"><i class="fa-solid fa-paperclip"></i><input type="file" id="cdNewFileIn" multiple hidden /></label>
-                    <label class="cd-tool-btn" title="Add photos / videos"><i class="fa-regular fa-image"></i><input type="file" id="cdNewImgIn" accept="image/*,video/*,audio/*" multiple hidden /></label>
-                  </div>
-                  <input type="text" id="cdNewTextIn" class="cd-msg-in" placeholder="Write your message to CODEV team..." autocomplete="off" />
-                  <div class="cd-right-tools">
-                    <button type="button" class="cd-mic-btn" id="cdNewMicBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
-                    <button type="button" class="cd-send-btn" id="cdNewSendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
-                  </div>
-                  <div class="cd-wave-bar" id="cdNewWaveBar" hidden>
-                    <button type="button" class="cd-w-cancel" id="cdNewWaveCancel"><i class="fa-solid fa-xmark"></i></button>
-                    <div class="cd-w-bars" id="cdNewWaveBars"></div>
-                    <span class="cd-w-timer" id="cdNewWaveTimer">0:00</span>
-                    <button type="button" class="cd-w-stop" id="cdNewWaveStop"><i class="fa-solid fa-stop"></i></button>
-                    <button type="button" class="cd-w-send" id="cdNewWaveSend"><i class="fa-solid fa-arrow-up"></i></button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Active Messages Stream -->
-          <div class="cd-msgs-wrap" id="cdMsgsWrap" hidden>
-            <div class="cd-msgs-list" id="cdMsgsList"></div>
-            <div class="cd-banned-lock reply-lock" id="cdReplyBannedLock" hidden>
-              <i class="fa-solid fa-ban"></i>
-              <span class="cd-banned-txt">Messaging paused — this account is restricted until unbanned.</span>
-            </div>
-            <form class="cd-reply-form" id="cdReplyForm">
-              <div class="cd-composer-pill" id="cdReplyPill">
-                <div class="cd-pending-row" id="cdReplyPending" hidden></div>
-                <div class="cd-input-row">
-                  <div class="cd-tools">
-                    <label class="cd-tool-btn" title="Attach file / video"><i class="fa-solid fa-paperclip"></i><input type="file" id="cdReplyFileIn" multiple hidden /></label>
-                    <label class="cd-tool-btn" title="Add photos / videos"><i class="fa-regular fa-image"></i><input type="file" id="cdReplyImgIn" accept="image/*,video/*,audio/*" multiple hidden /></label>
-                  </div>
-                  <input type="text" id="cdReplyTextIn" class="cd-msg-in" placeholder="Write a reply..." autocomplete="off" />
-                  <div class="cd-right-tools">
-                    <button type="button" class="cd-mic-btn" id="cdReplyMicBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
-                    <button type="submit" class="cd-send-btn" id="cdReplySendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
-                  </div>
-                  <div class="cd-wave-bar" id="cdReplyWaveBar" hidden>
-                    <button type="button" class="cd-w-cancel" id="cdReplyWaveCancel"><i class="fa-solid fa-xmark"></i></button>
-                    <div class="cd-w-bars" id="cdReplyWaveBars"></div>
-                    <span class="cd-w-timer" id="cdReplyWaveTimer">0:00</span>
-                    <button type="button" class="cd-w-stop" id="cdReplyWaveStop"><i class="fa-solid fa-stop"></i></button>
-                    <button type="button" class="cd-w-send" id="cdReplyWaveSend"><i class="fa-solid fa-arrow-up"></i></button>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-banner" id="contact">
+    <section class="cta-banner" style="margin-bottom: 24px;">
       <h2 data-i18n="ctaStoryTitle">Want to Learn Our Story?</h2>
       <p data-i18n="ctaStoryDesc">
         Discover the vision behind Codev, our product principles, and the roadmap
@@ -496,19 +348,266 @@
       <a href="./about/" class="btn btn-primary" data-i18n="ctaStoryBtn">Read About Codev →</a>
     </section>
 
-    <footer>
-      <div class="footer-inner">
-        <span data-i18n="footerCopy">© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
-        <div class="footer-links">
-          <a href="./" data-i18n="navHome">Home</a>
-          <a href="#network" data-i18n="navNetwork">Network</a>
-          <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="footerPortfolio">HG Portfolio</a>
-          <a href="./about/" data-i18n="navAbout">About</a>
-          <a href="./admin/" data-i18n="footerAdmin">Admin</a>
-          <a href="https://github.com/hamza-gamal" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <!-- Contact & CODEV Live Team Support Section (matching HG Portfolio layout) -->
+    <section class="cd-contact-section" id="contact">
+      <div class="cd-contact-header" id="team-support">
+        <h2 class="cd-title-section" id="cdContactWatermark" data-bg="Contact">Contact</h2>
+        <p id="cdSupportSub">Chat live with the CODEV team — a team member or Hamza will reply shortly.</p>
+      </div>
+
+      <div class="cd-contact-grid">
+        <div class="cd-hub" id="cdSupportHub">
+          <div class="cd-rail">
+            <button type="button" class="cd-rail-btn" id="cdRailSidebarBtn" data-tooltip="Conversations" aria-label="Conversations">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <button type="button" class="cd-rail-btn" id="cdRailNewBtn" data-tooltip="New Chat" aria-label="New Conversation">
+              <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+                <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+              </svg>
+            </button>
+            <button type="button" class="cd-rail-btn" id="cdRailSearchBtn" data-tooltip="Search" aria-label="Search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </div>
+          <div class="cd-drawer-scrim" id="cdDrawerScrim" hidden></div>
+
+          <aside class="cd-sidebar" id="cdSidebar">
+            <div class="cd-side-top">
+              <span id="cdConvListTitle">Conversations</span>
+              <button type="button" class="cd-rail-btn small" id="cdCloseSideBtn" aria-label="Close">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <button type="button" class="cd-side-new-btn" id="cdSideNewBtn">
+              <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+                <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+              </svg>
+              <span data-cd="newConvBtn">New Chat</span>
+            </button>
+            <div class="cd-side-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="cdSearchInput" placeholder="Search conversations..." />
+            </div>
+            <div class="cd-filter-row" id="cdFilterTabs">
+              <button type="button" class="cd-flt active" data-filter="all">All</button>
+              <button type="button" class="cd-flt" data-filter="unanswered">Reviewing</button>
+              <button type="button" class="cd-flt" data-filter="replied">Replied</button>
+              <button type="button" class="cd-flt" data-filter="banned" data-staff-only hidden>Banned</button>
+            </div>
+            <div class="cd-tickets-list" id="cdTicketsList"></div>
+          </aside>
+
+          <div class="cd-chat-main">
+            <div class="cd-chat-head">
+              <div class="cd-head-left">
+                <button type="button" class="cd-mob-menu" id="cdHeadMenuBtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+                <div class="cd-title-meta">
+                  <h3 id="cdActiveTitle">CODEV Team Support</h3>
+                  <span id="cdActiveMeta">A CODEV team member or Hamza will reply soon</span>
+                </div>
+              </div>
+              <div class="cd-head-right">
+                <span class="cd-role-pill" id="cdRolePill" hidden>Team</span>
+                <span class="cd-status-pill" id="cdStatusPill" hidden>Reviewing</span>
+                <button type="button" class="cd-rail-btn small cd-tip-btn" id="cdManageStaffBtn" data-tooltip="Team Members" aria-label="Team Members" hidden>
+                  <i class="fa-solid fa-users-gear"></i>
+                </button>
+                <div class="cd-team-icons" id="cdStaffBar" hidden>
+                  <button type="button" class="cd-rail-btn small cd-tip-btn" id="cdPinBtn" data-tooltip="Pin" aria-label="Pin Conversation">
+                    <svg class="sch-pin-svg" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  </button>
+                  <div class="cd-quick-wrap">
+                    <button type="button" class="cd-rail-btn small cd-tip-btn" id="cdQuickReplyBtn" data-tooltip="Quick Reply" aria-label="Quick Reply">
+                      <svg class="sch-bolt-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                      </svg>
+                    </button>
+                    <div class="cd-quick-popover" id="cdQuickRow" hidden></div>
+                  </div>
+                  <button type="button" class="cd-rail-btn small cd-tip-btn warn" id="cdBanBtn" data-tooltip="Ban User" aria-label="Ban User">
+                    <svg class="sch-ban-svg" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"/>
+                      <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                    </svg>
+                  </button>
+                </div>
+                <button type="button" class="cd-rail-btn small cd-tip-btn" id="cdHeadNewBtn" data-tooltip="New Chat" aria-label="New Chat">
+                  <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+                    <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="cd-stepper" id="cdStepper" hidden>
+              <div class="step-node"><span class="step-dot"><i class="fa-solid fa-check"></i></span><span data-cd="stepOpened">Opened</span></div>
+              <span class="step-line"></span>
+              <div class="step-node"><span class="step-dot"><i class="fa-solid fa-eye"></i></span><span data-cd="stepReviewing">Reviewing</span></div>
+              <span class="step-line"></span>
+              <div class="step-node"><span class="step-dot"><i class="fa-solid fa-reply"></i></span><span data-cd="stepReplied">Replied</span></div>
+            </div>
+
+            <!-- New Ticket Starter -->
+            <div class="cd-new-wrap" id="cdNewWrap">
+              <div class="cd-welcome-box">
+                <h4 id="cdWelcomeTitle">How can the CODEV team help you?</h4>
+                <p id="cdWelcomeDesc">Wait for a response from one of our official CODEV team members or Hamza Gamal.</p>
+              </div>
+
+              <div class="cd-topic-cards" id="cdTopicCards">
+                <button type="button" class="cd-topic-card" data-topic="Custom App / Website" data-topic-ar="تطوير تطبيق أو موقع">
+                  <span class="cd-tc-icon"><i class="fa-solid fa-laptop-code"></i></span>
+                  <strong data-cd="topicWeb">Build Website</strong>
+                </button>
+                <button type="button" class="cd-topic-card" data-topic="Codev Product Support" data-topic-ar="دعم منتجات CODEV">
+                  <span class="cd-tc-icon"><i class="fa-solid fa-cubes"></i></span>
+                  <strong data-cd="topicApps">Codev Apps</strong>
+                </button>
+                <button type="button" class="cd-topic-card" data-topic="Team Collaboration" data-topic-ar="تعاون مع الفريق">
+                  <span class="cd-tc-icon"><i class="fa-regular fa-handshake"></i></span>
+                  <strong data-cd="topicCollab">Collaborate</strong>
+                </button>
+                <button type="button" class="cd-topic-card" data-topic="General Inquiry" data-topic-ar="استفسار عام">
+                  <span class="cd-tc-icon"><i class="fa-regular fa-lightbulb"></i></span>
+                  <strong data-cd="topicIdea">Question</strong>
+                </button>
+              </div>
+
+              <div class="cd-recents-wrap" id="cdRecentsWrap" hidden>
+                <div class="cd-recents-head"><i class="fa-solid fa-clock-rotate-left"></i> <span id="cdRecentsLabel">Recents</span></div>
+                <div class="cd-recents-list" id="cdRecentsList"></div>
+              </div>
+
+              <div class="cd-banned-lock" id="cdNewBannedLock" hidden>
+                <i class="fa-solid fa-ban"></i>
+                <span class="cd-banned-txt">Messaging paused — this account is restricted until unbanned.</span>
+              </div>
+
+              <div class="cd-new-fields" id="cdNewFields">
+                <input type="text" id="cdTopicInput" class="cd-topic-in" placeholder="Topic (e.g. App Support, Collaboration, Custom Work)" maxlength="120" />
+                <div class="cd-composer-pill" id="cdNewPill">
+                  <div class="cd-pending-row" id="cdNewPending" hidden></div>
+                  <div class="cd-input-row">
+                    <div class="cd-tools">
+                      <label class="cd-tool-btn" title="Attach file / video"><i class="fa-solid fa-paperclip"></i><input type="file" id="cdNewFileIn" multiple hidden /></label>
+                      <label class="cd-tool-btn" title="Add photos / videos"><i class="fa-regular fa-image"></i><input type="file" id="cdNewImgIn" accept="image/*,video/*,audio/*" multiple hidden /></label>
+                    </div>
+                    <input type="text" id="cdNewTextIn" class="cd-msg-in" placeholder="Write your message to CODEV team..." autocomplete="off" />
+                    <div class="cd-right-tools">
+                      <button type="button" class="cd-mic-btn" id="cdNewMicBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
+                      <button type="button" class="cd-send-btn" id="cdNewSendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                    <div class="cd-wave-bar" id="cdNewWaveBar" hidden>
+                      <button type="button" class="cd-w-cancel" id="cdNewWaveCancel"><i class="fa-solid fa-xmark"></i></button>
+                      <div class="cd-w-bars" id="cdNewWaveBars"></div>
+                      <span class="cd-w-timer" id="cdNewWaveTimer">0:00</span>
+                      <button type="button" class="cd-w-stop" id="cdNewWaveStop"><i class="fa-solid fa-stop"></i></button>
+                      <button type="button" class="cd-w-send" id="cdNewWaveSend"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Messages Stream -->
+            <div class="cd-msgs-wrap" id="cdMsgsWrap" hidden>
+              <div class="cd-msgs-list" id="cdMsgsList"></div>
+              <div class="cd-banned-lock reply-lock" id="cdReplyBannedLock" hidden>
+                <i class="fa-solid fa-ban"></i>
+                <span class="cd-banned-txt">Messaging paused — this account is restricted until unbanned.</span>
+              </div>
+              <form class="cd-reply-form" id="cdReplyForm">
+                <div class="cd-composer-pill" id="cdReplyPill">
+                  <div class="cd-pending-row" id="cdReplyPending" hidden></div>
+                  <div class="cd-input-row">
+                    <div class="cd-tools">
+                      <label class="cd-tool-btn" title="Attach file / video"><i class="fa-solid fa-paperclip"></i><input type="file" id="cdReplyFileIn" multiple hidden /></label>
+                      <label class="cd-tool-btn" title="Add photos / videos"><i class="fa-regular fa-image"></i><input type="file" id="cdReplyImgIn" accept="image/*,video/*,audio/*" multiple hidden /></label>
+                    </div>
+                    <input type="text" id="cdReplyTextIn" class="cd-msg-in" placeholder="Write a reply..." autocomplete="off" />
+                    <div class="cd-right-tools">
+                      <button type="button" class="cd-mic-btn" id="cdReplyMicBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
+                      <button type="submit" class="cd-send-btn" id="cdReplySendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                    <div class="cd-wave-bar" id="cdReplyWaveBar" hidden>
+                      <button type="button" class="cd-w-cancel" id="cdReplyWaveCancel"><i class="fa-solid fa-xmark"></i></button>
+                      <div class="cd-w-bars" id="cdReplyWaveBars"></div>
+                      <span class="cd-w-timer" id="cdReplyWaveTimer">0:00</span>
+                      <button type="button" class="cd-w-stop" id="cdReplyWaveStop"><i class="fa-solid fa-stop"></i></button>
+                      <button type="button" class="cd-w-send" id="cdReplyWaveSend"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exact Portfolio Contact Cards Stack -->
+        <div class="cd-contactme">
+          <a target="_blank" href="mailto:hamzagamaldev@gmail.com" class="cd-data-contact">
+            <div class="cd-elp">
+              <div class="cd-icon-contact"><i class="fa-regular fa-envelope"></i></div>
+              <div class="cd-elp-text">
+                <span class="cd-title-contact" data-cd="cardEmailLabel">Email</span>
+                <span class="cd-link-contact">hamzagamaldev@gmail.com</span>
+              </div>
+            </div>
+          </a>
+          <a target="_blank" href="https://wa.me/201554942985" class="cd-data-contact">
+            <div class="cd-elp">
+              <div class="cd-icon-contact"><i class="fa-brands fa-whatsapp"></i></div>
+              <div class="cd-elp-text">
+                <span class="cd-title-contact" data-cd="cardWaLabel">WhatsApp</span>
+                <span class="cd-link-contact" data-cd="cardWaSub">Chat on WhatsApp</span>
+              </div>
+            </div>
+          </a>
+          <div class="cd-elp cd-location-card">
+            <div class="cd-icon-contact"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="cd-elp-text">
+              <span class="cd-title-contact" data-cd="cardLocLabel">Location</span>
+              <span class="cd-link-contact" data-cd="cardLocSub">Giza , Egypt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio-Matched Footer -->
+    <footer class="cd-portfolio-footer">
+      <div class="cd-footer-box">
+        <div class="cd-footer-top">
+          <div class="cd-footer-brand">
+            <a href="./"><img src="./brand-logo.png" alt="CODEV" class="brand-wordmark" /></a>
+          </div>
+          <div class="cd-social-box">
+            <a data-tooltip="GitHub" class="cd-icon-footer" target="_blank" rel="noopener noreferrer" href="https://github.com/hamza-gamal"><i class="fa-brands fa-github"></i></a>
+            <a data-tooltip="Youtube" class="cd-icon-footer" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@HamzaGamalDev"><i class="fa-brands fa-youtube"></i></a>
+            <a data-tooltip="LinkedIn" class="cd-icon-footer" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/HamzaGamalDev/"><i class="fa-brands fa-linkedin"></i></a>
+            <a data-tooltip="Instagram" class="cd-icon-footer" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/hamzagamaldev"><i class="fa-brands fa-instagram"></i></a>
+            <a data-tooltip="Tiktok" class="cd-icon-footer" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@hamzagamaldev"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="cd-footer-bottom">
+          <div class="cd-footer-nav">
+            <a href="./" data-i18n="navHome">Home</a>
+            <a href="#network" data-i18n="navNetwork">Network</a>
+            <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="footerPortfolio">HG Portfolio</a>
+            <a href="./about/" data-i18n="navAbout">About</a>
+            <a href="./admin/" data-i18n="footerAdmin">Admin</a>
+          </div>
+          <span class="cd-footer-copy" data-i18n="footerCopy">© 2026 CODEV Studio — Founded by Hamza Gamal (HG).</span>
         </div>
       </div>
     </footer>
+    <a href="#" class="cd-back-to-top" aria-label="Back to top">↑</a>
   </div>
 
   <!-- Apply to CODEV Network Modal -->
@@ -724,29 +823,152 @@
     </div>
   </div>
 
-  <!-- CODEV Auth Modal (Google / Email + Meta SSO) -->
+  <!-- CODEV Profile Modal (matching Portfolio / Note) -->
+  <div class="codev-modal" id="cdAccountModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdAccBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdAccCloseBtn">×</button>
+      <div class="cd-prof-head">
+        <h3 data-cd="profileTitle">Profile</h3>
+        <p data-cd="profileSub">Manage your account details.</p>
+      </div>
+      <div class="cd-prof-user-row">
+        <label class="cd-avatar-edit-wrap" for="cdAvatarUploadIn" title="Change photo">
+          <div class="cd-big-av" id="cdAccAvatar">H</div>
+          <span class="cd-av-overlay"><i class="fa-solid fa-plus"></i></span>
+          <input type="file" id="cdAvatarUploadIn" accept="image/*" hidden />
+        </label>
+        <div class="cd-acc-meta">
+          <strong id="cdAccNameHeader">Hamza Gamal</strong>
+          <span class="cd-provider-pill" id="cdAccProvider">Google</span>
+        </div>
+      </div>
+      <form id="cdAccForm" class="codev-form">
+        <label class="form-label" data-cd="emailLabel">Email</label>
+        <input type="text" id="cdAccEmailIn" class="form-input" readonly />
+        <label class="form-label" data-cd="nameInAppLabel">Name in the site</label>
+        <input type="text" id="cdAccNameIn" class="form-input" required minlength="2" maxlength="60" />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cdAccCancelBtn" data-cd="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-cd="saveNameBtn">Save name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CODEV Settings Modal (Theme Dark/Light + Language EN/AR + FAQ + Sign Out) -->
+  <div class="codev-modal" id="cdSettingsModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdSetBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal cd-settings-modal">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdSetCloseBtn">×</button>
+      <div class="cd-set-hero">
+        <div class="cd-set-badge"><i class="fa-solid fa-sliders"></i></div>
+        <div>
+          <h3 data-cd="settingsTitle">Settings</h3>
+          <p data-cd="settingsDesc">Appearance, language, and account preferences synced across devices.</p>
+        </div>
+      </div>
+      <div class="cd-set-scroll">
+        <div class="cd-set-kicker" data-cd="sectionAppearance">APPEARANCE</div>
+        <div class="cd-set-row">
+          <div>
+            <strong data-cd="themeLabel">Theme</strong>
+            <small data-cd="themeSub">Switch between Obsidian Dark and Light mode.</small>
+          </div>
+          <div class="cd-seg-control" id="cdSetThemeSeg">
+            <button type="button" class="cd-seg-btn active" data-cd-theme="dark">Dark</button>
+            <button type="button" class="cd-seg-btn" data-cd-theme="light">Light</button>
+          </div>
+        </div>
+
+        <div class="cd-set-kicker" style="margin-top:14px;" data-cd="sectionLanguage">LANGUAGE</div>
+        <div class="cd-set-row">
+          <div>
+            <strong data-cd="langLabel">Language</strong>
+            <small data-cd="langSub">Choose English or Arabic interface.</small>
+          </div>
+          <div class="cd-seg-control" id="cdSetLangSeg">
+            <button type="button" class="cd-seg-btn active" data-cd-lang="en">English</button>
+            <button type="button" class="cd-seg-btn" data-cd-lang="ar">العربية</button>
+          </div>
+        </div>
+
+        <div class="cd-set-kicker" style="margin-top:14px;" data-cd="faqTitle">FREQUENTLY ASKED QUESTIONS</div>
+        <div class="cd-faq-list" id="cdFaqList"></div>
+      </div>
+      <div class="cd-set-footer" id="cdSetSignOutWrap" hidden>
+        <button type="button" class="btn btn-secondary cd-danger-btn" id="cdSetSignOutBtn" style="width:100%;justify-content:center;">
+          <i class="fa-solid fa-right-from-bracket"></i> <span data-cd="menuSignOut">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODEV Auth Modal (Google / Email / Phone OTP + Meta SSO — exact Portfolio match) -->
   <div class="codev-modal" id="cdAuthModal" role="dialog" aria-modal="true" hidden>
     <div class="codev-modal-backdrop" id="cdAuthBackdrop"></div>
-    <div class="codev-modal-dialog codev-modal-sm" style="text-align:center;">
-      <button type="button" class="modal-close-btn" id="cdAuthCloseBtn" style="position:absolute;top:16px;inset-inline-end:16px;">×</button>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal" style="text-align:center;">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdAuthCloseBtn">×</button>
       <div id="cdSsoPane" hidden>
+        <div class="cd-auth-squircle"><img src="./logos/hg.png" alt="CODEV" /></div>
         <h3 style="margin-bottom:8px;" id="cdSsoHeading">Continue with Codev Account</h3>
         <p class="modal-subtitle" id="cdSsoSub" style="margin-bottom:14px;">Signed in across CODEV / Portfolio</p>
         <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;" id="cdSsoContinueBtn">Continue</button>
         <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;" id="cdSsoOtherBtn">Use another account</button>
       </div>
       <div id="cdSignInPane">
-        <h3 style="margin-bottom:6px;" id="cdAuthTitle">Sign in to CODEV Support</h3>
-        <p class="modal-subtitle" id="cdAuthSub" style="margin-bottom:16px;">Chat directly with our company team members.</p>
-        <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;margin-bottom:10px;" id="cdGoogleBtn">Continue with Google</button>
-        <form id="cdEmailForm" class="codev-form" style="text-align:start;">
-          <input type="text" id="cdAuthName" class="form-input" placeholder="Your Name" hidden />
-          <input type="email" id="cdAuthEmail" class="form-input" placeholder="Email" required />
-          <input type="password" id="cdAuthPwd" class="form-input" placeholder="Password (6+ chars)" minlength="6" required />
-          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdEmailSubmitBtn">Sign In</button>
-          <button type="button" class="btn btn-ghost" style="width:100%;justify-content:center;" id="cdToggleModeBtn">Need an account? Create one</button>
-        </form>
-        <button type="button" class="btn btn-ghost" id="cdSignOutBtn" style="width:100%;justify-content:center;color:#f87171;" hidden>Sign Out</button>
+        <div class="cd-auth-squircle"><img src="./logos/hg.png" alt="CODEV" /></div>
+        <h3 style="margin-bottom:6px;" id="cdAuthTitle">Sign in to CODEV Studio</h3>
+        <p class="modal-subtitle" id="cdAuthSub" style="margin-bottom:16px;">Chat directly with our official team members.</p>
+        <div id="cdAuthChoiceStep">
+          <button type="button" class="btn btn-secondary cd-pill-btn" style="width:100%;justify-content:center;margin-bottom:10px;" id="cdGoogleBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            <span data-cd="continueGoogle">Continue with Google</span>
+          </button>
+          <div class="cd-auth-or"><span>OR</span></div>
+          <button type="button" class="btn btn-secondary cd-pill-btn" style="width:100%;justify-content:center;" id="cdShowMethodsBtn">
+            <i class="fa-solid fa-user"></i>
+            <span data-cd="usePhoneOrEmail">Use phone or email</span>
+          </button>
+        </div>
+        <div id="cdAuthMethodsStep" hidden>
+          <button type="button" class="cd-back-link" id="cdAuthBackBtn"><i class="fa-solid fa-arrow-left"></i> <span data-cd="backBtn">Back</span></button>
+          <div class="cd-filter-row" style="justify-content:center;padding:0;margin-bottom:10px;">
+            <button type="button" class="cd-flt active" id="cdEmailTabBtn">Email</button>
+            <button type="button" class="cd-flt" id="cdPhoneTabBtn">Phone</button>
+          </div>
+          <form id="cdEmailForm" class="codev-form" style="text-align:start;">
+            <input type="text" id="cdAuthName" class="form-input" placeholder="Your Name" hidden />
+            <input type="email" id="cdAuthEmail" class="form-input" placeholder="Email" required />
+            <input type="password" id="cdAuthPwd" class="form-input" placeholder="Password (6+ chars)" minlength="6" required />
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdEmailSubmitBtn">Sign In</button>
+            <button type="button" class="btn btn-ghost" style="width:100%;justify-content:center;" id="cdToggleModeBtn">Need an account? Create one</button>
+          </form>
+          <div id="cdPhoneFormPane" class="codev-form" style="text-align:start;" hidden>
+            <input type="tel" id="cdPhoneIn" class="form-input" placeholder="+20 10 1234 5678" />
+            <div id="cdPhoneRecaptcha"></div>
+            <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdSendPhoneBtn">Send verification code</button>
+            <div id="cdPhoneCodeWrap" class="codev-form" hidden>
+              <input type="text" id="cdPhoneCodeIn" class="form-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+              <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdVerifyPhoneBtn">Verify &amp; Continue</button>
+            </div>
+          </div>
+        </div>
+        <p class="cd-auth-err" id="cdAuthErr" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-site Confirmation Modal -->
+  <div class="codev-modal" id="cdConfirmModal" role="alertdialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdConfirmBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal" style="text-align:center;">
+      <div class="cd-confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="cdConfirmTitle" style="margin-bottom:6px;">Confirm Action</h3>
+      <p id="cdConfirmMsg" class="modal-subtitle" style="margin-bottom:16px;">Are you sure?</p>
+      <div class="modal-actions" style="justify-content:center;">
+        <button type="button" class="btn btn-secondary" id="cdConfirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="cdConfirmOkBtn">Confirm</button>
       </div>
     </div>
   </div>
@@ -754,7 +976,7 @@
   <!-- Founder-Only Team Staff Manager Modal -->
   <div class="codev-modal" id="cdStaffModal" role="dialog" aria-modal="true" hidden>
     <div class="codev-modal-backdrop" id="cdStaffBackdrop"></div>
-    <div class="codev-modal-dialog codev-modal-sm">
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal">
       <div class="codev-modal-header">
         <div>
           <h3>CODEV Team Responders</h3>
@@ -779,9 +1001,9 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="./script.js?v=3"></script>
+  <script src="./script.js?v=4"></script>
   <script type="module" src="./js/network-ui.js"></script>
-  <script src="./codev-chat.js?v=1"></script>
-  <script src="./codev-support-ui.js?v=1"></script>
+  <script src="./codev-chat.js?v=2"></script>
+  <script src="./codev-support-ui.js?v=2"></script>
 </body>
 </html>

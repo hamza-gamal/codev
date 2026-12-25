@@ -34,8 +34,11 @@
   let staffDocs = [];
   let ticketsUnsub = null;
   let msgsUnsub = null;
+  let prefsUnsub = null;
   let banUnsub = null;
   let currentBan = null;
+  let phoneConfirmation = null;
+  let phoneRecaptcha = null;
 
   function isFounder(user) {
     return Boolean(user?.email && FOUNDER_EMAILS.includes(String(user.email).trim().toLowerCase()));
@@ -80,7 +83,25 @@
 
   function stopTickets() { if (ticketsUnsub) { try { ticketsUnsub(); } catch {} ticketsUnsub = null; } }
   function stopMsgs() { if (msgsUnsub) { try { msgsUnsub(); } catch {} msgsUnsub = null; } }
+  function stopPrefs() { if (prefsUnsub) { try { prefsUnsub(); } catch {} prefsUnsub = null; } }
   function stopBan() { if (banUnsub) { try { banUnsub(); } catch {} banUnsub = null; } currentBan = null; }
+
+  const prefsRef = (uid) => (db && uid ? db.collection("users").doc(uid).collection("portfolio").doc("prefs") : null);
+  function watchPrefs(onPrefs) {
+    stopPrefs();
+    const u = getActiveUser();
+    const ref = prefsRef(u?.uid);
+    if (!u || !ref) return;
+    prefsUnsub = ref.onSnapshot((snap) => {
+      if (snap.exists) onPrefs?.(snap.data() || {});
+    }, () => {});
+  }
+  async function savePrefs(patch) {
+    const u = getActiveUser();
+    const ref = prefsRef(u?.uid);
+    if (!u || !ref || !patch) return;
+    await ref.set({ ...patch, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  }
 
   async function listStaffMembers() {
     const u = getActiveUser();
@@ -220,14 +241,15 @@
     return "";
   }
 
-  function getSenderMeta(user) {
+  function getSenderMeta(user, customPhoto) {
     if (isFounder(user)) {
       return { senderRole: "founder", senderName: "Hamza Gamal", senderPhoto: "./logos/hg.png" };
     }
+    const ph = String(customPhoto || user.photoURL || "");
     if (isStaffFlag) {
-      return { senderRole: "staff", senderName: user.displayName || user.email?.split("@")[0] || "CODEV Team", senderPhoto: user.photoURL || "" };
+      return { senderRole: "staff", senderName: user.displayName || user.email?.split("@")[0] || "CODEV Team", senderPhoto: ph };
     }
-    return { senderRole: "visitor", senderName: user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User", senderPhoto: user.photoURL || "" };
+    return { senderRole: "visitor", senderName: user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User", senderPhoto: ph };
   }
 
   async function createTicket(payload) {
@@ -240,7 +262,7 @@
     if (!text && !payload.images?.length && !payload.videos?.length && !payload.audioFiles?.length && !payload.files?.length && !payload.audios?.length) throw new Error("Empty");
 
     const docRef = ref.doc();
-    const meta = getSenderMeta(u);
+    const meta = getSenderMeta(u, payload.senderPhoto);
     const teamResponder = isTeamResponder(u);
     const summary = buildPreview(text, payload);
 
@@ -283,7 +305,7 @@
     if (!text && !payload.images?.length && !payload.videos?.length && !payload.audioFiles?.length && !payload.files?.length && !payload.audios?.length) return;
 
     const now = Date.now();
-    const meta = getSenderMeta(u);
+    const meta = getSenderMeta(u, payload.senderPhoto);
     const teamResponder = isTeamResponder(u);
     const docRef = ref.doc(ticketId);
     const synced = await prepareMedia(docRef, payload);
@@ -307,6 +329,27 @@
     const u = getActiveUser();
     if (!u || !isTeamResponder(u)) return;
     await ticketsRef()?.doc(ticketId).update({ pinned: Boolean(pinned) });
+  }
+
+  async function editMessage(ticketId, messageId, newText) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const clean = String(newText || "").trim();
+    if (!clean) throw new Error("empty-message");
+    const docRef = ticketsRef()?.doc(ticketId);
+    if (!docRef || !messageId) return;
+    await docRef.collection("messages").doc(messageId).update({ text: clean, editedAt: Date.now() });
+    await docRef.update({ lastMessage: clean.slice(0, 140), updatedAt: Date.now() }).catch(() => {});
+  }
+
+  async function deleteMessage(ticketId, messageId) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const docRef = ticketsRef()?.doc(ticketId);
+    if (!docRef || !messageId) return;
+    await docRef.collection("messages").doc(messageId).delete();
   }
 
   if (auth) {
@@ -342,11 +385,44 @@
     signOut() {
       localStorage.removeItem(ACCEPTED_KEY);
       if (rawUser) localStorage.setItem(DECLINED_KEY, rawUser.uid);
-      stopTickets(); stopMsgs(); stopBan(); isStaffFlag = false; emitAuth();
+      stopTickets(); stopMsgs(); stopPrefs(); stopBan(); isStaffFlag = false; emitAuth();
     },
-    watchTickets, stopTickets, watchMessages, stopMsgs, watchBan, stopBan,
+    async updateDisplayName(nextName) {
+      const u = getActiveUser();
+      if (!u) throw new Error("auth-required");
+      const clean = String(nextName || "").trim();
+      await u.updateProfile({ displayName: clean });
+      await savePrefs({ displayName: clean });
+      emitAuth();
+    },
+    async updateProfilePhoto(photoData) {
+      const u = getActiveUser();
+      if (!u) throw new Error("auth-required");
+      await savePrefs({ photoData: String(photoData || "") });
+    },
+    async sendPhoneCode(phoneNumber, containerId) {
+      if (!auth) throw new Error("Firebase not loaded");
+      if (phoneRecaptcha) { try { phoneRecaptcha.clear(); } catch {} phoneRecaptcha = null; }
+      phoneRecaptcha = new firebase.auth.RecaptchaVerifier(containerId, { size: "normal" });
+      phoneConfirmation = await auth.signInWithPhoneNumber(phoneNumber, phoneRecaptcha);
+      return true;
+    },
+    async verifyPhoneCode(code) {
+      if (!phoneConfirmation) throw new Error("no-phone-session");
+      const res = await phoneConfirmation.confirm(code);
+      if (phoneRecaptcha) { try { phoneRecaptcha.clear(); } catch {} phoneRecaptcha = null; }
+      phoneConfirmation = null;
+      if (res?.user) {
+        localStorage.setItem(ACCEPTED_KEY, res.user.uid);
+        localStorage.removeItem(DECLINED_KEY);
+        await refreshStaffRole(res.user);
+        emitAuth();
+      }
+      return res?.user;
+    },
+    watchTickets, stopTickets, watchMessages, stopMsgs, watchPrefs, stopPrefs, savePrefs, watchBan, stopBan,
     isBanned: () => Boolean(currentBan),
     listStaffMembers, addStaffMember, removeStaffMember,
-    setUserBanned, setPinned, markTicketSeen, createTicket, sendMessage, loadChunkedMedia
+    setUserBanned, setPinned, markTicketSeen, createTicket, sendMessage, editMessage, deleteMessage, loadChunkedMedia
   };
 })();

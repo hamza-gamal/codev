@@ -58,34 +58,129 @@
   const topicIn = document.getElementById("cdTopicInput");
   const replyForm = document.getElementById("cdReplyForm");
   const authModal = document.getElementById("cdAuthModal");
+  const accountModal = document.getElementById("cdAccountModal");
+  const settingsModal = document.getElementById("cdSettingsModal");
   const staffModal = document.getElementById("cdStaffModal");
+  const confirmModal = document.getElementById("cdConfirmModal");
+  const navDrop = document.getElementById("cdNavProfileDropdown");
+  const navAuthBtn = document.getElementById("codevNavAuthBtn");
+  const searchIn = document.getElementById("cdSearchInput");
+  const statusPill = document.getElementById("cdStatusPill");
 
   let tickets = [];
   let activeId = null;
   let filter = "all";
   let seenSent = new Set();
+  let customAvatar = "";
+
+  const CD_FAQS = {
+    en: [
+      { q: "Who responds on CODEV Live Support?", a: "Our approved CODEV team members (Green Verified badge) and Founder Hamza Gamal (HG logo + Red Verified badge)." },
+      { q: "Can I use CODEV without signing in?", a: "Yes! Browsing products and using tools like Note or Grid works freely without sign-in. Sign in only when chatting with support or syncing across devices." },
+      { q: "Are my files and voice messages synced?", a: "Yes, photos, documents, voice recordings, and videos (<5 min) sync reliably in real time across devices." }
+    ],
+    ar: [
+      { q: "من يرد عليّ في دعم فريق CODEV؟", a: "يرد عليك أعضاء فريق CODEV المعتمدون (علامة خضراء موثقة) أو المؤسس حمزة جمال (لوجو HG + علامة حمراء موثقة)." },
+      { q: "هل يلزم تسجيل الدخول لاستخدام مواقع CODEV؟", a: "لا، يمكنك استخدام كافة المنتجات بحرية كزائر. تسجيل الدخول مطلوب فقط لمراسلة فريق الدعم أو مزامنة حسابك." },
+      { q: "هل الملفات والفيديوهات والرسائل الصوتية متزامنة؟", a: "نعم، يتم حفظ ومزامنة الصور والملفات والتسجيلات الصوتية والفيديوهات (أقل من 5 دقائق) تلقائيًا." }
+    ]
+  };
+
+  function showConfirm({ title, msg, okLabel }) {
+    return new Promise((res) => {
+      if (!confirmModal) { res(true); return; }
+      document.getElementById("cdConfirmTitle").textContent = title;
+      document.getElementById("cdConfirmMsg").textContent = msg;
+      const okBtn = document.getElementById("cdConfirmOkBtn");
+      const cancelBtn = document.getElementById("cdConfirmCancelBtn");
+      okBtn.textContent = okLabel || (isAr() ? "تأكيد" : "Confirm");
+      cancelBtn.textContent = isAr() ? "إلغاء" : "Cancel";
+      confirmModal.hidden = false;
+      const close = (val) => {
+        confirmModal.hidden = true;
+        okBtn.onclick = null; cancelBtn.onclick = null;
+        document.getElementById("cdConfirmBackdrop").onclick = null;
+        res(val);
+      };
+      okBtn.onclick = () => close(true);
+      cancelBtn.onclick = () => close(false);
+      document.getElementById("cdConfirmBackdrop").onclick = () => close(false);
+    });
+  }
+
+  function renderFaqs() {
+    const el = document.getElementById("cdFaqList");
+    if (!el) return;
+    const list = CD_FAQS[lang()] || CD_FAQS.en;
+    el.innerHTML = list.map((f) => `<div class="cd-faq-item"><button type="button" class="cd-faq-q"><span>${esc(f.q)}</span><i class="fa-solid fa-chevron-down" style="font-size:11px;"></i></button><div class="cd-faq-a">${esc(f.a)}</div></div>`).join("");
+  }
 
   function applyTexts() {
     const ar = isAr();
     const map = {
-      cdSupportHeading: ar ? "تواصل مع فريق CODEV" : "CODEV Live Support",
-      cdSupportSub: ar ? "محادثة مباشرة مع فريق الشركة — يرد عليك أحد أعضاء الفريق أو حمزة." : "Chat live with the CODEV team — a team member or Hamza will reply shortly.",
+      cdContactWatermark: ar ? "تواصل" : "Contact",
+      cdSupportSub: ar ? "تحدث مباشرة مع فريق CODEV — سيرد عليك أحد أعضاء الفريق أو حمزة قريبًا." : "Chat live with the CODEV team — a team member or Hamza will reply shortly.",
       cdConvListTitle: ar ? "المحادثات" : "Conversations",
-      cdActiveTitle: ar ? "دعم فريق CODEV" : "CODEV Team Support",
-      cdWelcomeTitle: ar ? "كيف يقدر فريق CODEV يساعدك؟" : "How can the CODEV team help you?",
-      cdWelcomeDesc: ar ? "رسالتك تصل لأعضاء فريق CODEV للرد عليك ومتابعة حالتها خطوة بخطوة." : "Wait for a response from one of our official CODEV team members or Hamza Gamal.",
+      cdWelcomeTitle: ar ? "كيف يمكن لفريق CODEV مساعدتك؟" : "How can the CODEV team help you?",
+      cdWelcomeDesc: ar ? "انتظر ردًا من أحد أعضاء فريق CODEV المعتمدين أو المؤسس حمزة جمال." : "Wait for a response from one of our official CODEV team members or Hamza Gamal.",
       cdRecentsLabel: ar ? "الأخيرة" : "Recents"
     };
+    const cm = document.getElementById("cdContactWatermark");
+    if (cm) { cm.textContent = map.cdContactWatermark; cm.setAttribute("data-bg", map.cdContactWatermark); }
     Object.entries(map).forEach(([id, txt]) => {
+      if (id === "cdContactWatermark") return;
       const el = document.getElementById(id);
-      if (el && !activeId) el.textContent = txt;
-      else if (el && (id === "cdSupportHeading" || id === "cdSupportSub" || id === "cdConvListTitle" || id === "cdWelcomeTitle" || id === "cdWelcomeDesc" || id === "cdRecentsLabel")) el.textContent = txt;
+      if (el) el.textContent = txt;
+    });
+    if (!activeId) {
+      document.getElementById("cdActiveTitle").textContent = ar ? "دعم فريق CODEV" : "CODEV Team Support";
+      document.getElementById("cdActiveMeta").textContent = ar ? "سيرد عليك عضو من الفريق أو حمزة قريبًا" : "A CODEV team member or Hamza will reply soon";
+    }
+    const cdMap = ar ? {
+      signInBtn: "تسجيل الدخول", menuAccount: "الملف الشخصي", menuSettings: "الإعدادات",
+      teamRespondersMenu: "أعضاء فريق الدعم", menuSignOut: "تسجيل الخروج", newConvBtn: "محادثة جديدة",
+      stepOpened: "اتفتحت", stepReviewing: "قيد المراجعة", stepReplied: "اترد عليك",
+      topicWeb: "تطوير موقع/تطبيق", topicApps: "منتجات Codev", topicCollab: "تعاون معنا", topicIdea: "استفسار عام",
+      cardEmailLabel: "البريد الإلكتروني", cardWaLabel: "واتساب", cardWaSub: "تواصل عبر واتساب",
+      cardLocLabel: "الموقع", cardLocSub: "الجيزة، مصر",
+      profileTitle: "الملف الشخصي", profileSub: "إدارة بيانات حسابك وصورتك.", emailLabel: "البريد / الحساب",
+      nameInAppLabel: "الاسم في الموقع", cancelBtn: "إلغاء", saveNameBtn: "حفظ الاسم",
+      settingsTitle: "الإعدادات", settingsDesc: "المظهر واللغة وإعدادات الحساب المتزامنة.",
+      sectionAppearance: "المظهر", themeLabel: "الوضع", themeSub: "التبديل بين الوضع الداكن والفاتح.",
+      sectionLanguage: "اللغة", langLabel: "اللغة", langSub: "اختر واجهة عربية أو إنجليزية.",
+      faqTitle: "الأسئلة الشائعة", continueGoogle: "المتابعة بحساب جوجل", usePhoneOrEmail: "استخدام الهاتف أو الإيميل", backBtn: "رجوع"
+    } : {
+      signInBtn: "Sign in", menuAccount: "Profile", menuSettings: "Settings",
+      teamRespondersMenu: "Team Responders", menuSignOut: "Sign Out", newConvBtn: "New Chat",
+      stepOpened: "Opened", stepReviewing: "Reviewing", stepReplied: "Replied",
+      topicWeb: "Build Website", topicApps: "Codev Apps", topicCollab: "Collaborate", topicIdea: "Question",
+      cardEmailLabel: "Email", cardWaLabel: "WhatsApp", cardWaSub: "Chat on WhatsApp",
+      cardLocLabel: "Location", cardLocSub: "Giza , Egypt",
+      profileTitle: "Profile", profileSub: "Manage your account details.", emailLabel: "Email / Account",
+      nameInAppLabel: "Name in the site", cancelBtn: "Cancel", saveNameBtn: "Save name",
+      settingsTitle: "Settings", settingsDesc: "Appearance, language, and account preferences synced across devices.",
+      sectionAppearance: "APPEARANCE", themeLabel: "Theme", themeSub: "Switch between Obsidian Dark and Light mode.",
+      sectionLanguage: "LANGUAGE", langLabel: "Language", langSub: "Choose English or Arabic interface.",
+      faqTitle: "FREQUENTLY ASKED QUESTIONS", continueGoogle: "Continue with Google", usePhoneOrEmail: "Use phone or email", backBtn: "Back"
+    };
+    document.querySelectorAll("[data-cd]").forEach((el) => {
+      const k = el.getAttribute("data-cd");
+      if (cdMap[k] !== undefined) el.textContent = cdMap[k];
     });
     if (topicIn) topicIn.placeholder = ar ? "الموضوع (مثلاً: دعم تطبيق، مشروع مخصص، استفسار)" : "Topic (e.g. App Support, Custom Work, Inquiry)";
+    if (searchIn) searchIn.placeholder = ar ? "ابحث في المحادثات..." : "Search conversations...";
     const newIn = document.getElementById("cdNewTextIn");
     const repIn = document.getElementById("cdReplyTextIn");
     if (newIn) newIn.placeholder = ar ? "اكتب رسالتك لفريق CODEV..." : "Write your message to CODEV team...";
     if (repIn) repIn.placeholder = ar ? "اكتب ردك هنا..." : "Write a reply...";
+    const darkBtn = document.querySelector('#cdSetThemeSeg [data-cd-theme="dark"]');
+    const lightBtn = document.querySelector('#cdSetThemeSeg [data-cd-theme="light"]');
+    if (darkBtn) darkBtn.textContent = ar ? "داكن" : "Dark";
+    if (lightBtn) lightBtn.textContent = ar ? "فاتح" : "Light";
+    document.getElementById("cdHeadNewBtn")?.setAttribute("data-tooltip", ar ? "محادثة جديدة" : "New Chat");
+    document.getElementById("cdManageStaffBtn")?.setAttribute("data-tooltip", ar ? "أعضاء الفريق" : "Team Members");
+    document.getElementById("cdQuickReplyBtn")?.setAttribute("data-tooltip", ar ? "رد سريع" : "Quick Reply");
+    renderFaqs();
   }
 
   function isVideo(f) { return String(f.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi)$/i.test(f.name || ""); }
@@ -295,6 +390,8 @@
     const tk = tickets.find((x) => x.id === activeId);
     const seen = Boolean(tk?.seenByAdmin || tk?.status === "replied");
     const seenAt = Number(tk?.seenByAdminAt || 0);
+    const meUid = chat.getUser()?.uid || "";
+    const amTeam = chat.isTeam();
     msgsEl.innerHTML = msgs.map((m) => {
       const founderMsg = m.senderRole === "founder" || m.senderRole === "admin";
       const staffMsg = m.senderRole === "staff";
@@ -312,6 +409,12 @@
         const av = ph ? `<img class="cd-av" src="${esc(ph)}" alt=""/>` : `<span class="cd-av">${esc(nm[0].toUpperCase())}</span>`;
         senderHtml = `<div class="cd-sender">${av}<span>${esc(nm)}</span></div>`;
       }
+      const canMod = Boolean(m.id && (amTeam || (meUid && m.senderUid === meUid)));
+      const acts = canMod
+        ? `<div class="cd-msg-actions">${m.text ? `<button type="button" class="cd-act-btn edit" data-cd-edit="${esc(m.id)}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="cd-act-btn del" data-cd-del="${esc(m.id)}"><i class="fa-solid fa-trash"></i></button></div>`
+        : "";
+      const txtHtml = m.text ? `<div class="cd-msg-text" data-raw="${esc(m.text)}">${esc(m.text).replace(/\n/g, "<br>")}</div>` : "";
+      const editedTag = m.editedAt ? `<span class="cd-edited-tag">${isAr() ? "(معدّلة)" : "(edited)"}</span>` : "";
       const imgs = (m.images || []).length ? `<div class="cd-bubble-media">${m.images.map((s) => `<img src="${esc(s)}"/>`).join("")}</div>` : "";
       const vids = (m.videos || []).map((v) => v.chunked ? `<div data-cd-hyd="${esc(v.mediaId)}" data-kind="video">${isAr() ? "جاري تحميل الفيديو..." : "Loading video..."}</div>` : `<video style="max-width:260px;border-radius:10px;margin-top:6px;" controls playsinline src="${esc(v.data)}"></video>`).join("");
       const afs = (m.audioFiles || []).map((a) => a.chunked ? `<div data-cd-hyd="${esc(a.mediaId)}" data-kind="audio">${isAr() ? "جاري تحميل الصوت..." : "Loading..."}</div>` : audioHtml(a.data)).join("");
@@ -323,7 +426,7 @@
         const isMsgSeen = deliv && seen && (!seenAt || Number(m.createdAt) <= seenAt);
         ticks = !deliv ? TICK_1 : `<span class="cd-ticks ${isMsgSeen ? "seen" : ""}">${TICK_2}</span>`;
       }
-      return `<div class="cd-bubble ${cls}">${senderHtml}${m.text ? `<div>${esc(m.text).replace(/\n/g, "<br>")}</div>` : ""}${imgs}${vids}${afs}${auds}${fls}<div class="cd-time">${fmtTime(m.createdAt)} ${ticks}</div></div>`;
+      return `<div class="cd-bubble ${cls}"><div class="cd-msg-head-row">${senderHtml}${acts}</div>${txtHtml}${imgs}${vids}${afs}${auds}${fls}<div class="cd-time">${editedTag}${fmtTime(m.createdAt)} ${ticks}</div></div>`;
     }).join("");
     msgsEl.scrollTop = msgsEl.scrollHeight;
     msgsEl.querySelectorAll(".cd-audio-player audio").forEach((a) => {
@@ -366,7 +469,14 @@
 
     if (!ticketsEl) return;
     if (!user) { ticketsEl.innerHTML = `<div style="padding:16px;font-size:12.5px;color:var(--muted);text-align:center;">${isAr() ? "سجل دخول لعرض المحادثات" : "Sign in to view conversations"}</div>`; return; }
-    const vis = tickets.filter((tk) => filter === "banned" ? tk.ownerBanned : filter === "unanswered" ? tk.status !== "replied" : filter === "replied" ? tk.status === "replied" : true);
+    const q = (searchIn?.value || "").trim().toLowerCase();
+    const vis = tickets.filter((tk) => {
+      if (filter === "banned" && !tk.ownerBanned) return false;
+      if (filter === "unanswered" && tk.status === "replied") return false;
+      if (filter === "replied" && tk.status !== "replied") return false;
+      if (q && !`${tk.title || ""} ${tk.visitorName || ""} ${tk.lastMessage || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
     ticketsEl.innerHTML = vis.length
       ? vis.map((tk) => `<button type="button" class="cd-ticket-item ${tk.id === activeId ? "active" : ""}" data-open-tk="${esc(tk.id)}"><div class="cd-ti-top"><span class="cd-ti-dot ${tk.status === "replied" ? "replied" : ""}"></span><strong>${esc(tk.title)}</strong></div><div class="cd-ti-prev">${esc(tk.lastMessage || "")}</div></button>`).join("")
       : `<div style="padding:16px;font-size:12.5px;color:var(--muted);text-align:center;">${isAr() ? "لا توجد محادثات" : "No conversations"}</div>`;
@@ -374,31 +484,51 @@
 
   function openTicket(id) {
     const tk = tickets.find((x) => x.id === id);
-    if (!tk) { activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true; return; }
+    if (!tk) {
+      activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
+      if (statusPill) statusPill.hidden = true;
+      applyTexts();
+      return;
+    }
     activeId = id;
     hub.classList.remove("side-open");
     newWrap.hidden = true; msgsWrap.hidden = false; stepper.hidden = false;
     document.getElementById("cdActiveTitle").textContent = tk.title;
     document.getElementById("cdActiveMeta").textContent = `#${tk.ticketNumber} • ${tk.visitorName}`;
+    if (statusPill) {
+      statusPill.hidden = false;
+      const st = tk.status || "opened";
+      statusPill.textContent = isAr() ? (st === "replied" ? "اترد عليك" : st === "reviewing" ? "قيد المراجعة" : "اتفتحت") : st;
+    }
     const order = ["opened", "reviewing", "replied"], idx = Math.max(0, order.indexOf(tk.status || "opened"));
     stepper.querySelectorAll(".step-node").forEach((n, i) => { n.classList.toggle("done", i < idx || (i === idx && tk.status === "replied")); n.classList.toggle("active", i === idx); });
     stepper.querySelectorAll(".step-line").forEach((l, i) => l.classList.toggle("done", i < idx));
     staffBar.hidden = !chat.isTeam();
+    const pinBtn = document.getElementById("cdPinBtn");
+    if (pinBtn) {
+      pinBtn.classList.toggle("is-active", Boolean(tk.pinned));
+      pinBtn.setAttribute("data-tooltip", tk.pinned ? (isAr() ? "إلغاء التثبيت" : "Unpin") : (isAr() ? "تثبيت" : "Pin"));
+    }
+    const banBtn = document.getElementById("cdBanBtn");
+    if (banBtn) {
+      banBtn.classList.toggle("is-active", Boolean(tk.ownerBanned));
+      banBtn.setAttribute("data-tooltip", tk.ownerBanned ? (isAr() ? "فك الحظر" : "Unban") : (isAr() ? "حظر المستخدم" : "Ban User"));
+    }
     if (chat.isTeam() && !tk.seenByAdmin && !seenSent.has(id)) { seenSent.add(id); chat.markTicketSeen(id); }
     renderLists();
     chat.watchMessages(id, renderMsgs);
   }
 
   document.getElementById("cdNewSendBtn")?.addEventListener("click", async () => {
-    if (!chat.getUser()) { authModal.hidden = false; return; }
+    if (!chat.getUser()) { openAuth(false); return; }
     const p = newC.payload();
     try {
-      const created = await chat.createTicket({ title: (topicIn?.value || "").trim() || (isAr() ? "استفسار لفريق CODEV" : "CODEV Inquiry"), ...p });
+      const created = await chat.createTicket({ title: (topicIn?.value || "").trim() || (isAr() ? "استفسار لفريق CODEV" : "CODEV Inquiry"), senderPhoto: customAvatar || chat.getUser()?.photoURL || "", ...p });
       if (topicIn) topicIn.value = "";
       newC.clear();
       showToast(isAr() ? "تم إرسال رسالتك لفريق CODEV بنجاح!" : "Message sent to CODEV team!");
       openTicket(created.id);
-    } catch { showToast(isAr() ? "تعذر الإرسال، تأكد من نشر قواعد Firestore" : "Could not send message."); }
+    } catch { showToast(isAr() ? "تعذر إرسال الرسالة حاليًا" : "Could not send message."); }
   });
 
   replyForm?.addEventListener("submit", async (e) => {
@@ -406,14 +536,66 @@
     if (!activeId || !chat.getUser()) return;
     const p = repC.payload();
     repC.clear();
-    try { await chat.sendMessage(activeId, p); } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
+    try { await chat.sendMessage(activeId, { ...p, senderPhoto: customAvatar || chat.getUser()?.photoURL || "" }); } catch { showToast(isAr() ? "تعذر إرسال الرد" : "Reply failed"); }
   });
 
-  document.getElementById("cdRailNewBtn")?.addEventListener("click", () => { activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true; });
-  document.getElementById("cdHeadNewBtn")?.addEventListener("click", () => { activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true; });
+  const resetStarter = () => {
+    activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
+    if (statusPill) statusPill.hidden = true;
+    hub.classList.remove("side-open");
+    applyTexts();
+  };
+  document.getElementById("cdRailNewBtn")?.addEventListener("click", resetStarter);
+  document.getElementById("cdHeadNewBtn")?.addEventListener("click", resetStarter);
+  document.getElementById("cdSideNewBtn")?.addEventListener("click", resetStarter);
   document.getElementById("cdRailSidebarBtn")?.addEventListener("click", () => hub.classList.toggle("side-open"));
+  document.getElementById("cdRailSearchBtn")?.addEventListener("click", () => { hub.classList.add("side-open"); setTimeout(() => searchIn?.focus(), 140); });
   document.getElementById("cdHeadMenuBtn")?.addEventListener("click", () => hub.classList.toggle("side-open"));
   document.getElementById("cdCloseSideBtn")?.addEventListener("click", () => hub.classList.remove("side-open"));
+  document.getElementById("cdDrawerScrim")?.addEventListener("click", () => hub.classList.remove("side-open"));
+  searchIn?.addEventListener("input", renderLists);
+
+  document.getElementById("cdTopicCards")?.addEventListener("click", (e) => {
+    const c = e.target.closest(".cd-topic-card"); if (!c) return;
+    const was = c.classList.contains("selected");
+    document.querySelectorAll(".cd-topic-card").forEach((x) => x.classList.remove("selected"));
+    if (!was) { c.classList.add("selected"); if (topicIn) topicIn.value = (isAr() ? c.dataset.topicAr : c.dataset.topic) || c.dataset.topic; }
+    else if (topicIn) topicIn.value = "";
+    document.getElementById("cdNewTextIn")?.focus();
+  });
+
+  msgsEl?.addEventListener("click", async (e) => {
+    const dBtn = e.target.closest("[data-cd-del]");
+    if (dBtn && activeId) {
+      const ok = await showConfirm({ title: isAr() ? "حذف الرسالة" : "Delete Message", msg: isAr() ? "هل تريد حذف هذه الرسالة نهائيًا؟" : "Delete this message permanently?", okLabel: isAr() ? "حذف" : "Delete" });
+      if (!ok) return;
+      try { await chat.deleteMessage(activeId, dBtn.dataset.cdDel); showToast(isAr() ? "تم حذف الرسالة" : "Message deleted"); }
+      catch { showToast(isAr() ? "تعذر حذف الرسالة" : "Could not delete message"); }
+      return;
+    }
+    const eBtn = e.target.closest("[data-cd-edit]");
+    if (eBtn && activeId) {
+      const bub = eBtn.closest(".cd-bubble"), txtEl = bub?.querySelector(".cd-msg-text"), mid = eBtn.dataset.cdEdit;
+      if (!bub || !txtEl || bub.querySelector(".cd-inline-edit")) return;
+      const oldTxt = txtEl.dataset.raw || "";
+      txtEl.hidden = true;
+      const box = document.createElement("div");
+      box.className = "cd-inline-edit";
+      box.innerHTML = `<input type="text" value="${esc(oldTxt)}" maxlength="2000" /><div class="cd-inline-edit-btns"><button type="button" class="cancel">${isAr() ? "إلغاء" : "Cancel"}</button><button type="button" class="save">${isAr() ? "حفظ" : "Save"}</button></div>`;
+      txtEl.after(box);
+      const inp = box.querySelector("input"); inp?.focus();
+      const cancel = () => { box.remove(); txtEl.hidden = false; };
+      const save = async () => {
+        const next = (inp?.value || "").trim();
+        if (!next || next === oldTxt) { cancel(); return; }
+        try { await chat.editMessage(activeId, mid, next); showToast(isAr() ? "تم تعديل الرسالة" : "Message updated"); }
+        catch { cancel(); showToast(isAr() ? "تعذر تعديل الرسالة" : "Could not edit message"); }
+      };
+      box.querySelector(".cancel")?.addEventListener("click", cancel);
+      box.querySelector(".save")?.addEventListener("click", save);
+      inp?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); save(); } if (ev.key === "Escape") { ev.preventDefault(); cancel(); } });
+    }
+  });
   document.getElementById("cdFilterTabs")?.addEventListener("click", (e) => {
     const b = e.target.closest("[data-filter]"); if (!b) return;
     filter = b.dataset.filter;
@@ -441,13 +623,25 @@
     const c = e.target.closest(".cd-q-chip"); if (!c || !repC.txtIn) return;
     repC.txtIn.value = c.textContent; quickRow.hidden = true; repC.txtIn.focus();
   });
+  document.addEventListener("click", (e) => {
+    if (quickRow && !quickRow.hidden && !e.target.closest(".cd-quick-wrap")) quickRow.hidden = true;
+    if (navDrop && !navDrop.hidden && !e.target.closest("#cdAccountWrap")) { navDrop.hidden = true; navAuthBtn?.setAttribute("aria-expanded", "false"); }
+    const fq = e.target.closest(".cd-faq-q"); if (fq) fq.closest(".cd-faq-item")?.classList.toggle("open");
+  });
   document.getElementById("cdBanBtn")?.addEventListener("click", async () => {
     const tk = tickets.find((x) => x.id === activeId); if (!tk) return;
     const next = !tk.ownerBanned;
-    await chat.setUserBanned(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName }, next);
-    showToast(next ? (isAr() ? "تم حظر المستخدم" : "User banned") : (isAr() ? "تم فك الحظر" : "User unbanned"), 6500, () => {
-      chat.setUserBanned(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName }, !next);
+    const ok = await showConfirm({
+      title: next ? (isAr() ? "حظر المستخدم" : "Ban User") : (isAr() ? "فك الحظر" : "Unban User"),
+      msg: next ? (isAr() ? `هل تريد إيقاف ${tk.visitorName} من المراسلة؟` : `Pause messaging for ${tk.visitorName}?`) : (isAr() ? `هل تريد فك الحظر عن ${tk.visitorName}؟` : `Unban ${tk.visitorName}?`)
     });
+    if (!ok) return;
+    try {
+      await chat.setUserBanned(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName }, next);
+      showToast(next ? (isAr() ? "تم حظر المستخدم" : "User banned") : (isAr() ? "تم فك الحظر" : "User unbanned"), 6500, () => {
+        chat.setUserBanned(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName }, !next);
+      });
+    } catch { showToast(isAr() ? "تعذر تنفيذ الإجراء" : "Action failed"); }
   });
 
   // Staff Manager Modal (Founder Hamza Only)
@@ -455,20 +649,22 @@
     const el = document.getElementById("cdStaffList"); if (!el) return;
     const list = await chat.listStaffMembers();
     el.innerHTML = list.length
-      ? list.map((s) => `<div class="cd-staff-row"><span>${esc(s.email)}</span><button type="button" data-rm-staff="${esc(s.email)}">Remove</button></div>`).join("")
-      : `<p style="font-size:12.5px;color:var(--muted);">No additional team members yet.</p>`;
+      ? list.map((s) => `<div class="cd-staff-row"><span>${esc(s.email)}</span><button type="button" data-rm-staff="${esc(s.email)}">${isAr() ? "حذف" : "Remove"}</button></div>`).join("")
+      : `<p style="font-size:12.5px;color:var(--muted);">${isAr() ? "لا يوجد أعضاء فريق مضافين بعد." : "No additional team members yet."}</p>`;
   }
   document.getElementById("cdManageStaffBtn")?.addEventListener("click", () => { staffModal.hidden = false; refreshStaffList(); });
+  document.getElementById("cdNpdStaffBtn")?.addEventListener("click", () => { navDrop.hidden = true; staffModal.hidden = false; refreshStaffList(); });
   document.getElementById("cdStaffCloseBtn")?.addEventListener("click", () => { staffModal.hidden = true; });
   document.getElementById("cdStaffBackdrop")?.addEventListener("click", () => { staffModal.hidden = true; });
   document.getElementById("cdAddStaffForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const em = document.getElementById("cdStaffEmailIn").value.trim();
-    if (!em) return;
-    await chat.addStaffMember(em);
-    document.getElementById("cdStaffEmailIn").value = "";
-    refreshStaffList();
-    showToast(isAr() ? "تمت إضافة عضو الفريق بعلامة خضراء!" : "Team member added (Green Verified Badge)!");
+    const em = document.getElementById("cdStaffEmailIn").value.trim(); if (!em) return;
+    try {
+      await chat.addStaffMember(em);
+      document.getElementById("cdStaffEmailIn").value = "";
+      refreshStaffList();
+      showToast(isAr() ? "تمت إضافة عضو الفريق بعلامة خضراء!" : "Team member added (Green Verified Badge)!");
+    } catch { showToast(isAr() ? "تعذر إضافة العضو" : "Could not add member"); }
   });
   document.getElementById("cdStaffList")?.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-rm-staff]"); if (!b) return;
@@ -476,21 +672,99 @@
     refreshStaffList();
   });
 
-  // Auth UI & Nav Button
+  // Navbar Account Dropdown + Profile + Settings + Auth Modal (Portfolio Twin)
   let createMode = false;
-  document.getElementById("codevNavAuthBtn")?.addEventListener("click", () => {
-    const sso = chat.getPendingSsoUser();
+  function openAuth(forceChoice = false) {
+    if (navDrop) navDrop.hidden = true;
+    const sso = !forceChoice ? chat.getPendingSsoUser() : null;
     document.getElementById("cdSsoPane").hidden = !sso;
     document.getElementById("cdSignInPane").hidden = Boolean(sso);
-    if (sso) document.getElementById("cdSsoSub").textContent = sso.email || "";
-    document.getElementById("cdSignOutBtn").hidden = !chat.getUser();
+    if (sso) document.getElementById("cdSsoSub").textContent = sso.email || sso.phoneNumber || "";
+    document.getElementById("cdAuthChoiceStep").hidden = false;
+    document.getElementById("cdAuthMethodsStep").hidden = true;
+    document.getElementById("cdAuthErr").hidden = true;
     authModal.hidden = false;
+  }
+  function openProfile() {
+    if (navDrop) navDrop.hidden = true;
+    const u = chat.getUser(); if (!u) return;
+    const avEl = document.getElementById("cdAccAvatar");
+    const ph = customAvatar || u.photoURL || "";
+    avEl.innerHTML = ph ? `<img src="${esc(ph)}" alt=""/>` : esc((u.displayName || u.email || u.phoneNumber || "U")[0].toUpperCase());
+    document.getElementById("cdAccNameHeader").textContent = u.displayName || u.email?.split("@")[0] || u.phoneNumber || "User";
+    document.getElementById("cdAccProvider").textContent = u.email ? "Google / Email" : "Phone";
+    document.getElementById("cdAccEmailIn").value = u.email || u.phoneNumber || "";
+    document.getElementById("cdAccNameIn").value = u.displayName || "";
+    accountModal.hidden = false;
+  }
+  function openSettings() {
+    if (navDrop) navDrop.hidden = true;
+    document.getElementById("cdSetSignOutWrap").hidden = !chat.getUser();
+    const curT = window.CODEV_PREFS?.getTheme?.() || "dark";
+    const curL = window.CODEV_PREFS?.getLang?.() || "en";
+    document.querySelectorAll("#cdSetThemeSeg [data-cd-theme]").forEach((b) => b.classList.toggle("active", b.dataset.cdTheme === curT));
+    document.querySelectorAll("#cdSetLangSeg [data-cd-lang]").forEach((b) => b.classList.toggle("active", b.dataset.cdLang === curL));
+    settingsModal.hidden = false;
+  }
+
+  navAuthBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const nextOpen = navDrop.hidden;
+    navDrop.hidden = !nextOpen;
+    navAuthBtn.setAttribute("aria-expanded", String(nextOpen));
   });
+  document.getElementById("cdNpdSignInBtn")?.addEventListener("click", () => openAuth(false));
+  document.getElementById("cdNpdSsoBtn")?.addEventListener("click", () => { chat.acceptSso(); navDrop.hidden = true; });
+  document.getElementById("cdNpdGuestSettingsBtn")?.addEventListener("click", openSettings);
+  document.getElementById("cdNpdAccountBtn")?.addEventListener("click", openProfile);
+  document.getElementById("cdNpdSettingsBtn")?.addEventListener("click", openSettings);
+  document.getElementById("cdNpdSignOutBtn")?.addEventListener("click", () => { navDrop.hidden = true; chat.signOut(); showToast(isAr() ? "تم تسجيل الخروج" : "Signed out."); });
+  document.getElementById("cdSetSignOutBtn")?.addEventListener("click", () => { settingsModal.hidden = true; chat.signOut(); showToast(isAr() ? "تم تسجيل الخروج" : "Signed out."); });
+
+  document.getElementById("cdSetThemeSeg")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cd-theme]"); if (!b) return;
+    window.CODEV_PREFS?.setTheme?.(b.dataset.cdTheme);
+    document.querySelectorAll("#cdSetThemeSeg [data-cd-theme]").forEach((x) => x.classList.toggle("active", x === b));
+  });
+  document.getElementById("cdSetLangSeg")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cd-lang]"); if (!b) return;
+    window.CODEV_PREFS?.setLang?.(b.dataset.cdLang);
+    chat.savePrefs({ lang: b.dataset.cdLang });
+    document.querySelectorAll("#cdSetLangSeg [data-cd-lang]").forEach((x) => x.classList.toggle("active", x === b));
+    applyTexts();
+  });
+
+  document.getElementById("cdSetCloseBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
+  document.getElementById("cdSetBackdrop")?.addEventListener("click", () => { settingsModal.hidden = true; });
+  document.getElementById("cdAccCloseBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
+  document.getElementById("cdAccCancelBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
+  document.getElementById("cdAccBackdrop")?.addEventListener("click", () => { accountModal.hidden = true; });
+  document.getElementById("cdAvatarUploadIn")?.addEventListener("change", async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const dataUrl = await compressImg(f); if (!dataUrl) return;
+    customAvatar = dataUrl;
+    await chat.updateProfilePhoto(dataUrl);
+    document.getElementById("cdAccAvatar").innerHTML = `<img src="${esc(dataUrl)}" alt=""/>`;
+    const av = document.getElementById("codevNavAv"); if (av) av.innerHTML = `<img src="${esc(dataUrl)}" alt=""/>`;
+    showToast(isAr() ? "تم تحديث الصورة!" : "Profile photo updated!");
+  });
+  document.getElementById("cdAccForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nm = document.getElementById("cdAccNameIn").value.trim(); if (!nm) return;
+    await chat.updateDisplayName(nm);
+    accountModal.hidden = true;
+    showToast(isAr() ? "تم تحديث الاسم بنجاح" : "Name updated!");
+  });
+
   document.getElementById("cdAuthCloseBtn")?.addEventListener("click", () => { authModal.hidden = true; });
   document.getElementById("cdAuthBackdrop")?.addEventListener("click", () => { authModal.hidden = true; });
   document.getElementById("cdSsoContinueBtn")?.addEventListener("click", () => { chat.acceptSso(); authModal.hidden = true; });
-  document.getElementById("cdSsoOtherBtn")?.addEventListener("click", () => { document.getElementById("cdSsoPane").hidden = true; document.getElementById("cdSignInPane").hidden = false; });
-  document.getElementById("cdGoogleBtn")?.addEventListener("click", async () => { await chat.signInGoogle(); authModal.hidden = true; });
+  document.getElementById("cdSsoOtherBtn")?.addEventListener("click", () => openAuth(true));
+  document.getElementById("cdShowMethodsBtn")?.addEventListener("click", () => { document.getElementById("cdAuthChoiceStep").hidden = true; document.getElementById("cdAuthMethodsStep").hidden = false; });
+  document.getElementById("cdAuthBackBtn")?.addEventListener("click", () => { document.getElementById("cdAuthMethodsStep").hidden = true; document.getElementById("cdAuthChoiceStep").hidden = false; });
+  document.getElementById("cdEmailTabBtn")?.addEventListener("click", () => { document.getElementById("cdEmailTabBtn").classList.add("active"); document.getElementById("cdPhoneTabBtn").classList.remove("active"); document.getElementById("cdEmailForm").hidden = false; document.getElementById("cdPhoneFormPane").hidden = true; });
+  document.getElementById("cdPhoneTabBtn")?.addEventListener("click", () => { document.getElementById("cdPhoneTabBtn").classList.add("active"); document.getElementById("cdEmailTabBtn").classList.remove("active"); document.getElementById("cdEmailForm").hidden = true; document.getElementById("cdPhoneFormPane").hidden = false; });
+  document.getElementById("cdGoogleBtn")?.addEventListener("click", async () => { try { await chat.signInGoogle(); authModal.hidden = true; } catch { showToast(isAr() ? "فشل تسجيل الدخول" : "Sign-in failed"); } });
   document.getElementById("cdToggleModeBtn")?.addEventListener("click", () => {
     createMode = !createMode;
     document.getElementById("cdAuthName").hidden = !createMode;
@@ -499,28 +773,51 @@
   document.getElementById("cdEmailForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const em = document.getElementById("cdAuthEmail").value, pw = document.getElementById("cdAuthPwd").value, nm = document.getElementById("cdAuthName").value;
-    if (createMode) await chat.createEmailAccount(em, pw, nm);
-    else await chat.signInEmail(em, pw);
-    authModal.hidden = true;
+    try { if (createMode) await chat.createEmailAccount(em, pw, nm); else await chat.signInEmail(em, pw); authModal.hidden = true; }
+    catch { document.getElementById("cdAuthErr").textContent = isAr() ? "تأكد من البريد وكلمة المرور" : "Check email and password."; document.getElementById("cdAuthErr").hidden = false; }
   });
-  document.getElementById("cdSignOutBtn")?.addEventListener("click", () => { chat.signOut(); authModal.hidden = true; });
+  document.getElementById("cdSendPhoneBtn")?.addEventListener("click", async () => {
+    const phone = (document.getElementById("cdPhoneIn")?.value || "").replace(/[^\d+]/g, "");
+    if (!/^\+\d{8,15}$/.test(phone)) { showToast(isAr() ? "أدخل الرقم بكود الدولة (+20...)" : "Use +country code"); return; }
+    try { await chat.sendPhoneCode(phone, "cdPhoneRecaptcha"); document.getElementById("cdPhoneCodeWrap").hidden = false; showToast(isAr() ? "تم إرسال الكود" : "Code sent"); }
+    catch { showToast(isAr() ? "تعذر إرسال كود الهاتف" : "SMS failed"); }
+  });
+  document.getElementById("cdVerifyPhoneBtn")?.addEventListener("click", async () => {
+    const code = (document.getElementById("cdPhoneCodeIn")?.value || "").trim();
+    try { await chat.verifyPhoneCode(code); authModal.hidden = true; } catch { showToast(isAr() ? "الكود غير صحيح" : "Invalid code"); }
+  });
 
   window.addEventListener("codev:chat-auth", (e) => {
-    const u = e.detail?.user, founder = Boolean(e.detail?.isFounder), team = Boolean(e.detail?.isStaff);
+    const u = e.detail?.user, sso = e.detail?.ssoUser, founder = Boolean(e.detail?.isFounder), team = Boolean(e.detail?.isStaff);
     const av = document.getElementById("codevNavAv");
-    if (av) av.innerHTML = u ? (u.photoURL ? `<img src="${esc(u.photoURL)}" alt=""/>` : esc((u.displayName || u.email || "U")[0].toUpperCase())) : '<i class="fa-solid fa-user"></i>';
+    const signedOutGrp = document.getElementById("cdNpdSignedOutGroup");
+    const signedInGrp = document.getElementById("cdNpdSignedInGroup");
+    const ssoBtn = document.getElementById("cdNpdSsoBtn");
+    if (signedOutGrp) signedOutGrp.hidden = Boolean(u);
+    if (signedInGrp) signedInGrp.hidden = !u;
+    if (ssoBtn) {
+      ssoBtn.hidden = Boolean(u) || !sso;
+      if (sso) document.getElementById("cdNpdSsoText").textContent = (isAr() ? "المتابعة باسم " : "Continue as ") + (sso.displayName || sso.email?.split("@")[0] || "Account");
+    }
+    const ph = (u && customAvatar) || u?.photoURL || "";
+    if (av) av.innerHTML = u ? (ph ? `<img src="${esc(ph)}" alt=""/>` : esc((u.displayName || u.email || u.phoneNumber || "U")[0].toUpperCase())) : '<i class="fa-solid fa-user"></i>';
     document.getElementById("cdManageStaffBtn").hidden = !founder;
+    document.getElementById("cdNpdStaffBtn").hidden = !founder;
     document.getElementById("cdRolePill").hidden = !team;
     document.getElementById("cdRolePill").textContent = founder ? (isAr() ? "المؤسس (أحمر)" : "Founder") : (isAr() ? "عضو فريق (أخضر)" : "CODEV Team");
     document.querySelectorAll("[data-staff-only]").forEach((el) => { el.hidden = !team; });
     if (u) {
       chat.watchBan(() => renderLists());
+      chat.watchPrefs((p) => {
+        if (p?.photoData) { customAvatar = p.photoData; if (av) av.innerHTML = `<img src="${esc(customAvatar)}" alt=""/>`; }
+        if (p?.lang && p.lang !== lang()) { window.CODEV_PREFS?.setLang?.(p.lang); applyTexts(); }
+      });
       chat.watchTickets((list) => { tickets = list; renderLists(); if (activeId) openTicket(activeId); });
     } else {
-      tickets = []; chat.stopTickets(); chat.stopMsgs(); chat.stopBan(); activeId = null; renderLists();
+      customAvatar = ""; tickets = []; chat.stopTickets(); chat.stopMsgs(); chat.stopPrefs(); chat.stopBan(); activeId = null; renderLists(); resetStarter();
     }
   });
 
-  document.getElementById("langDropdownMenu")?.addEventListener("click", () => setTimeout(applyTexts, 60));
+  window.addEventListener("codev:langchange", applyTexts);
   applyTexts();
 })();
