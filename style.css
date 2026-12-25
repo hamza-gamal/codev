@@ -25,7 +25,7 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -192,7 +192,7 @@ body {
 }
 
 .brand-name {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-weight: 900;
   font-size: 22px;
   letter-spacing: 0.5px;
@@ -278,7 +278,7 @@ body {
 }
 
 .hero h1 {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: clamp(38px, 6vw, 68px);
   font-weight: 900;
   line-height: 1.08;
@@ -360,7 +360,7 @@ body {
 }
 
 .stat-num {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: 32px;
   font-weight: 900;
   color: var(--accent-light);
@@ -387,7 +387,7 @@ body {
 }
 
 .section-title {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: 34px;
   font-weight: 800;
 }
@@ -472,7 +472,7 @@ body {
 }
 
 .card h3 {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: 22px;
   font-weight: 800;
   margin-bottom: 10px;
@@ -526,7 +526,7 @@ body {
 }
 
 .cta-banner h2 {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: 32px;
   font-weight: 900;
   margin-bottom: 12px;
@@ -706,7 +706,7 @@ footer {
 }
 
 .member-name {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Exo 2', 'IBM Plex Sans Arabic', sans-serif;
   font-size: 20px;
   font-weight: 800;
   color: var(--text);
