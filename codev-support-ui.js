@@ -615,17 +615,30 @@
   function loadCdSavedAccs() {
     try {
       const a = JSON.parse(localStorage.getItem(CD_SAVED_KEY) || "[]");
-      return Array.isArray(a) ? a.filter((x) => x && x.uid).sort((x, y) => Number(y.lastUsed || 0) - Number(x.lastUsed || 0)).slice(0, 5) : [];
+      const localList = Array.isArray(a) ? a.filter((x) => x && x.uid) : [];
+      const vaultList = (chat.getSavedAccounts?.() || []).map((v) => ({
+        uid: v.uid,
+        name: v.displayName || v.email?.split("@")[0] || v.phoneNumber || "User",
+        email: v.email || "",
+        phone: v.phoneNumber || "",
+        photo: v.photoURL || "",
+        provider: v.provider || "email",
+        lastUsed: Number(v.lastActiveAt || Date.now())
+      }));
+      const merged = new Map();
+      localList.forEach((x) => merged.set(x.uid, x));
+      vaultList.forEach((v) => merged.set(v.uid, { ...(merged.get(v.uid) || {}), ...v }));
+      return [...merged.values()].sort((x, y) => Number(y.lastUsed || 0) - Number(x.lastUsed || 0)).slice(0, 6);
     } catch { return []; }
   }
   function saveCdAcc(u, extraPhoto) {
     if (!u?.uid) return;
     const raw = String(extraPhoto || u.photoURL || "");
     const safePhoto = raw && (!raw.startsWith("data:") || raw.length < 16000) ? raw : "";
-    const pid = String(u.providerData?.[0]?.providerId || "");
+    const pid = String(u.providerData?.[0]?.providerId || u.provider || "");
     const provider = pid.includes("google") ? "google" : (u.phoneNumber && !u.email ? "phone" : "email");
     const entry = { uid: u.uid, name: String(u.displayName || u.email?.split("@")[0] || u.phoneNumber || "User").slice(0, 50), email: String(u.email || ""), phone: String(u.phoneNumber || ""), photo: safePhoto, provider, lastUsed: Date.now() };
-    const next = [entry, ...loadCdSavedAccs().filter((x) => x.uid !== u.uid)].slice(0, 5);
+    const next = [entry, ...loadCdSavedAccs().filter((x) => x.uid !== u.uid)].slice(0, 6);
     try { localStorage.setItem(CD_SAVED_KEY, JSON.stringify(next)); } catch {}
   }
   function renderCdSavedAccounts() {
@@ -665,8 +678,10 @@
     const rm = e.target.closest("[data-cd-rm-acc]");
     if (rm) {
       e.stopPropagation();
-      const next = loadCdSavedAccs().filter((x) => x.uid !== rm.dataset.cdRmAcc);
+      const rmUid = rm.dataset.cdRmAcc;
+      const next = loadCdSavedAccs().filter((x) => x.uid !== rmUid);
       try { localStorage.setItem(CD_SAVED_KEY, JSON.stringify(next)); } catch {}
+      window.CodevApi?.removeSavedAccount?.(rmUid);
       renderCdSavedAccounts();
       return;
     }
@@ -685,6 +700,18 @@
     if (settingsModal) settingsModal.hidden = true;
     const sso = chat.getPendingSsoUser();
     if (sso && sso.uid === acc.uid) { chat.acceptSso(); return; }
+    if (chat.switchAccount) {
+      try {
+        await chat.switchAccount(acc.uid);
+        showToast(isAr() ? `تم التبديل إلى ${acc.name}` : `Switched to ${acc.name}`);
+        return;
+      } catch (err) {
+        if (err?.code !== "auth/session-expired" && err?.code !== "auth/account-not-found") {
+          showToast(isAr() ? "تعذر تبديل الحساب" : "Switch failed");
+          return;
+        }
+      }
+    }
     if (acc.provider === "google") {
       try { await chat.signInGoogle(acc.email); } catch { showToast(isAr() ? "تعذر تبديل الحساب" : "Switch failed"); }
       return;
@@ -705,37 +732,9 @@
     }
   });
 
-  function sendCodevEmailPing(title, text) {
-    const u = chat.getUser();
-    if (!u || chat.isTeam()) return;
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
-        subject: `[CODEV Support] ${title}`,
-        username: u.displayName || "Visitor",
-        email: u.email || "visitor@codev.studio",
-        Message: `${text || "[Attachment]"}\n\nFrom: ${u.displayName || "Visitor"} (${u.email || u.phoneNumber || ""})\nhttps://hamza-gamal.github.io/codev/#contact`
-      })
-    }).catch(() => {});
-  }
-  function sendCdVisitorReplyEmail(tk, replyText) {
-    if (!cdRelayUrl || !tk?.visitorEmail || !String(tk.visitorEmail).includes("@")) return;
-    fetch(cdRelayUrl, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        to: tk.visitorEmail,
-        visitorName: tk.visitorName || "",
-        ticketNumber: tk.ticketNumber || "",
-        title: tk.title || "CODEV Support",
-        reply: replyText || "[Attachment]",
-        link: "https://hamza-gamal.github.io/codev/#contact"
-      })
-    }).catch(() => {});
-  }
+  // Email notifications are now sent directly by codev-backend SMTP on every new ticket & reply
+  function sendCodevEmailPing() {}
+  function sendCdVisitorReplyEmail() {}
 
   document.getElementById("cdNewSendBtn")?.addEventListener("click", async () => {
     if (!chat.getUser()) { openAuth(false); return; }
