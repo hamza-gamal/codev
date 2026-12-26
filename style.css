@@ -24,6 +24,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   font-family: var(--main-font);
   scrollbar-width: thin;
   scrollbar-color: rgba(226, 59, 59, 0.35) transparent;
@@ -65,7 +66,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 button, input, textarea, select {
@@ -3082,9 +3083,13 @@ html[dir="rtl"] .cd-sidebar { transform: translateX(105%); }
 @media (max-width: 780px) {
   .cd-rail { display: none; }
   .cd-mob-menu { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .cd-chat-head { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
-  .cd-head-left { flex: 1 1 100%; min-width: 0; }
-  .cd-head-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  .cd-chat-head { flex-wrap: nowrap; padding: 10px 12px; gap: 8px; }
+  .cd-head-left { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .cd-head-left h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cd-head-left span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .cd-head-right { width: auto; flex: 0 0 auto; justify-content: flex-end; flex-wrap: nowrap; gap: 4px; }
+  .cd-role-pill { display: none; }
+  .cd-status-pill { font-size: 0.65rem; padding: 2px 7px; }
   .cd-stepper { padding: 8px 10px; gap: 4px; font-size: 11px; justify-content: flex-start; overflow-x: auto; }
   .cd-stepper .step-dot { width: 18px; height: 18px; font-size: 9px; }
   .cd-stepper .step-line { width: 16px; }
