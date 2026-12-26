@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CODEV — Digital Products & Web Studio</title>
-  <meta name="description" content="CODEV Studio by Hamza Gamal — Building modern web applications, productivity tools, Codev Note, Quran web app, and Table Hub." />
-  <meta name="keywords" content="CODEV, CODEV Studio, Codev Note, Hamza Gamal, Web Studio, Digital Products, Frontend Developer" />
+  <meta name="description" content="CODEV Studio by Hamza Gamal — Building modern web applications, productivity tools, Codev Note, Codev Grid, and Quran Kareem." />
+  <meta name="keywords" content="CODEV, CODEV Studio, Codev Note, Codev Grid, Quran, Hamza Gamal, Web Studio, Digital Products, Frontend Developer" />
   <meta name="author" content="Hamza Gamal" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://hamza-gamal.github.io/codev/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hamza-gamal.github.io/codev/" />
   <meta property="og:title" content="CODEV — Digital Products & Web Studio" />
-  <meta property="og:description" content="Explore CODEV Studio by Hamza Gamal: Codev Note, Quran, Table Hub, and custom digital web products." />
+  <meta property="og:description" content="Explore CODEV Studio by Hamza Gamal: Codev Note, Codev Grid, Quran, and custom digital web products." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="CODEV — Digital Products & Web Studio" />
   <meta name="twitter:description" content="Digital products and modern web applications built by CODEV." />
@@ -183,53 +183,53 @@
       <div class="cards-grid" id="productsGrid">
         <article class="card" data-category="productivity">
           <div>
-            <div class="card-icon"><img src="./logos/table.png" alt="Table Hub Logo" /></div>
-            <h3 data-i18n="prodTableTitle">Table Hub</h3>
+            <div class="card-icon"><img src="./logos/table.svg" alt="Codev Grid Logo" /></div>
+            <h3 data-i18n="prodTableTitle">Codev Grid</h3>
             <p data-i18n="prodTableDesc">
-              Interactive dynamic tables workspace with multi-table tabs, user
-              sign-in, column resizing, sorting, and export to Excel, CSV, and PDF.
+              Smart interactive data grids with Excel-compatible formulas (fx), multi-cell
+              selection, custom formatting, CSV/JSON export, and real-time cloud sync.
             </p>
             <div class="card-tags">
               <span class="tag">Web App</span>
-              <span class="tag">Auth</span>
-              <span class="tag">Export</span>
+              <span class="tag">Cloud Sync</span>
+              <span class="tag">Formulas</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/table" target="_blank" rel="noopener noreferrer" data-i18n="prodTableCta">Launch Table Hub →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/table" target="_blank" rel="noopener noreferrer" data-i18n="prodTableCta">Launch Codev Grid →</a>
         </article>
 
         <article class="card" data-category="productivity">
           <div>
-            <div class="card-icon"><img src="./logos/note.svg" alt="OfflineNote Logo" /></div>
-            <h3 data-i18n="prodNoteTitle">OfflineNote</h3>
+            <div class="card-icon"><img src="./logos/note.svg" alt="Codev Note Logo" /></div>
+            <h3 data-i18n="prodNoteTitle">Codev Note</h3>
             <p data-i18n="prodNoteDesc">
-              A private, offline-first notes application that stores your ideas,
-              reminders, and categories locally in your browser with zero sign-up.
+              Modern notes workspace with Rich Markdown, Chat Mode, Media Library,
+              Categories, Password Lock, and real-time cloud sync across all your devices.
             </p>
             <div class="card-tags">
+              <span class="tag">Cloud Sync</span>
               <span class="tag">Offline-First</span>
-              <span class="tag">LocalStorage</span>
-              <span class="tag">UI/UX</span>
+              <span class="tag">Rich UI</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/note" target="_blank" rel="noopener noreferrer" data-i18n="prodNoteCta">Launch OfflineNote →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/note" target="_blank" rel="noopener noreferrer" data-i18n="prodNoteCta">Launch Codev Note →</a>
         </article>
 
         <article class="card" data-category="utility">
           <div>
-            <div class="card-icon"><img src="./logos/quran.png" alt="Quran Kareem Logo" /></div>
-            <h3 data-i18n="prodQuranTitle">Quran Kareem</h3>
+            <div class="card-icon"><img src="./logos/quran.png" alt="Codev Quran Logo" /></div>
+            <h3 data-i18n="prodQuranTitle">Codev Quran</h3>
             <p data-i18n="prodQuranDesc">
-              A serene, distraction-free Holy Quran platform for reading and
-              listening with instant surah search and responsive dark design.
+              Serene Holy Quran platform for reading and listening with bookmarks,
+              custom sleep audio playlists, search, and synced preferences.
             </p>
             <div class="card-tags">
               <span class="tag">Audio &amp; Text</span>
-              <span class="tag">Search</span>
-              <span class="tag">Responsive</span>
+              <span class="tag">Playlists</span>
+              <span class="tag">Cloud Sync</span>
             </div>
           </div>
-          <a class="card-link" href="https://hamza-gamal.github.io/quran" target="_blank" rel="noopener noreferrer" data-i18n="prodQuranCta">Open Quran Kareem →</a>
+          <a class="card-link" href="https://hamza-gamal.github.io/quran" target="_blank" rel="noopener noreferrer" data-i18n="prodQuranCta">Open Codev Quran →</a>
         </article>
       </div>
     </section>
@@ -1045,7 +1045,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="./script.js?v=6"></script>
+  <script src="./script.js?v=8"></script>
   <script type="module" src="./js/network-ui.js"></script>
   <script src="./codev-chat.js?v=13"></script>
   <script src="./codev-support-ui.js?v=13"></script>
