@@ -161,8 +161,8 @@
       if (el) el.textContent = txt;
     });
     if (!activeId) {
-      document.getElementById("cdActiveTitle").textContent = ar ? "دعم فريق CODEV" : "CODEV Team Support";
-      document.getElementById("cdActiveMeta").textContent = ar ? "سيرد عليك عضو من الفريق أو حمزة قريبًا" : "A CODEV team member or Hamza will reply soon";
+      const at = document.getElementById("cdActiveTitle"); if (at) at.textContent = ar ? "دعم فريق CODEV" : "CODEV Team Support";
+      const am = document.getElementById("cdActiveMeta"); if (am) am.textContent = ar ? "سيرد عليك عضو من الفريق أو حمزة قريبًا" : "A CODEV team member or Hamza will reply soon";
     }
     const cdMap = ar ? {
       signInBtn: "تسجيل الدخول", menuAccount: "الملف الشخصي", menuSettings: "الإعدادات",
@@ -583,9 +583,9 @@
     }
     const activeTk = tickets.find((x) => x.id === activeId);
     const banned = Boolean(user) && !amTeam && (chat.isBanned() || tickets.some((x) => x.ownerBanned));
-    document.getElementById("cdNewBannedLock").hidden = !banned;
-    document.getElementById("cdNewFields").hidden = banned;
-    document.getElementById("cdReplyBannedLock").hidden = !banned;
+    const nb = document.getElementById("cdNewBannedLock"); if (nb) nb.hidden = !banned;
+    const nf = document.getElementById("cdNewFields"); if (nf) nf.hidden = banned;
+    const rb = document.getElementById("cdReplyBannedLock"); if (rb) rb.hidden = !banned;
     if (replyForm) replyForm.hidden = banned;
     let cdBanStrip = document.getElementById("cdAdminBanInfoStrip");
     if (amTeam && activeTk?.ownerBanned && replyForm) {
@@ -852,7 +852,11 @@
     if (scrim) scrim.hidden = !Boolean(open);
   }
   const resetStarter = () => {
-    activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
+    activeId = null;
+    if (newWrap) newWrap.hidden = false;
+    if (msgsWrap) msgsWrap.hidden = true;
+    if (stepper) stepper.hidden = true;
+    if (staffBar) staffBar.hidden = true;
     const rnBtn = document.getElementById("cdRenameTicketBtn");
     if (rnBtn) rnBtn.hidden = true;
     if (statusPill) statusPill.hidden = true;
@@ -1165,7 +1169,7 @@
   });
 
   window.addEventListener("codev:chat-auth", (e) => {
-    const u = e.detail?.user, sso = e.detail?.ssoUser, founder = Boolean(e.detail?.isFounder), team = Boolean(e.detail?.isStaff);
+    const u = e.detail?.user, sso = e.detail?.ssoUser || e.detail?.pendingSsoUser, founder = Boolean(e.detail?.isFounder), team = Boolean(e.detail?.isTeam || e.detail?.isStaff);
     const av = document.getElementById("codevNavAv");
     const signedOutGrp = document.getElementById("cdNpdSignedOutGroup");
     const signedInGrp = document.getElementById("cdNpdSignedInGroup");
@@ -1174,7 +1178,8 @@
     if (signedInGrp) signedInGrp.hidden = !u;
     if (ssoBtn) {
       ssoBtn.hidden = Boolean(u) || !sso;
-      if (sso) document.getElementById("cdNpdSsoText").textContent = (isAr() ? "المتابعة باسم " : "Continue as ") + (sso.displayName || sso.email?.split("@")[0] || "Account");
+      const st = document.getElementById("cdNpdSsoText");
+      if (sso && st) st.textContent = (isAr() ? "المتابعة باسم " : "Continue as ") + (sso.displayName || sso.email?.split("@")[0] || "Account");
     }
     const ph = (u && customAvatar) || u?.photoURL || "";
     if (av) av.innerHTML = u ? (ph ? `<img src="${esc(ph)}" alt=""/>` : esc((u.displayName || u.email || u.phoneNumber || "U")[0].toUpperCase())) : '<i class="fa-solid fa-user"></i>';
@@ -1182,8 +1187,8 @@
     const mobOut = document.getElementById("cdMobSignOutLi");
     if (mobTxt) mobTxt.textContent = u ? (u.displayName || u.email?.split("@")[0] || (isAr() ? "الملف الشخصي" : "Profile")) : (isAr() ? "تسجيل الدخول" : "Sign in");
     if (mobOut) mobOut.hidden = !u;
-    document.getElementById("cdManageStaffBtn").hidden = !founder;
-    document.getElementById("cdNpdStaffBtn").hidden = !founder;
+    const msBtn = document.getElementById("cdManageStaffBtn"); if (msBtn) msBtn.hidden = !founder;
+    const nsBtn = document.getElementById("cdNpdStaffBtn"); if (nsBtn) nsBtn.hidden = !founder;
     const bossRelayBox = document.getElementById("cdBossRelayBox");
     if (bossRelayBox) bossRelayBox.hidden = !founder;
     if (u) saveCdAcc(u, customAvatar);

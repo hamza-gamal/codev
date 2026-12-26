@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About CODEV — Vision, Principles &amp; Founder</title>
   <link rel="icon" type="image/svg+xml" href="../logo.svg" />
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="../style.css?v=14" />
 </head>
 <body>
   <div class="bg-glow"></div>
@@ -23,49 +24,51 @@
         <li><a href="../#network" data-i18n="navNetwork">Network</a></li>
         <li><a href="./" class="active" data-i18n="navAbout">About</a></li>
         <li><a href="../#contact" class="nav-cta" data-i18n="navBackToStudio">Back to Studio</a></li>
+        <li class="cd-mob-nav-only"><a href="javascript:void(0)" id="cdMobAccountLink"><i class="fa-solid fa-user"></i> <span id="cdMobAccountText" data-cd="signInBtn">Sign in</span></a></li>
+        <li class="cd-mob-nav-only"><a href="javascript:void(0)" id="cdMobSettingsLink"><i class="fa-solid fa-gear"></i> <span data-cd="menuSettings">Settings</span></a></li>
+        <li class="cd-mob-nav-only" id="cdMobSignOutLi" hidden><a href="javascript:void(0)" id="cdMobSignOutLink" style="color:#f87171;"><i class="fa-solid fa-right-from-bracket"></i> <span data-cd="menuSignOut">Sign Out</span></a></li>
       </ul>
 
       <div class="nav-right">
-        <div class="nav-prefs">
-          <button type="button" class="pref-icon-btn" id="siteThemeToggle" aria-label="Switch to Light Mode" title="Switch to Light Mode">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="12" y1="2.2" x2="12" y2="4.4" />
-                <line x1="12" y1="19.6" x2="12" y2="21.8" />
-                <line x1="2.2" y1="12" x2="4.4" y2="12" />
-                <line x1="19.6" y1="12" x2="21.8" y2="12" />
-                <line x1="5.07" y1="5.07" x2="6.63" y2="6.63" />
-                <line x1="17.37" y1="17.37" x2="18.93" y2="18.93" />
-                <line x1="18.93" y1="5.07" x2="17.37" y2="6.63" />
-                <line x1="6.63" y1="17.37" x2="5.07" y2="18.93" />
-              </g>
-            </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
-            </svg>
+        <div class="cd-account-wrap" id="cdAccountWrap">
+          <button type="button" class="codev-auth-nav-btn" id="codevNavAuthBtn" aria-expanded="false" aria-label="Account Menu">
+            <span class="codev-nav-av" id="codevNavAv"><i class="fa-solid fa-user"></i></span>
           </button>
-
-          <div class="lang-dropdown" id="langDropdown">
-            <button type="button" class="lang-dropdown-btn" id="siteLangToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language">
-              <svg class="lang-badge-icon" viewBox="0 0 24 18" fill="none" aria-hidden="true">
-                <rect x="0.5" y="0.5" width="23" height="17" rx="3.5" fill="currentColor" fill-opacity="0.92"/>
-                <path d="M4.2 13L6.6 5.2H8.1L10.5 13H9L8.4 11H6.2L5.6 13H4.2ZM6.6 9.7H8L7.3 7.1L6.6 9.7Z" fill="var(--bg)"/>
-                <path d="M12.5 6.4H19.5V7.7H17.8C17.4 9.2 16.6 10.5 15.6 11.4C16.5 12 17.6 12.4 18.8 12.6L18.2 13.9C16.8 13.6 15.6 13.1 14.6 12.3C13.7 13 12.7 13.5 11.6 13.9L11 12.6C12 12.3 12.9 11.9 13.6 11.3C12.9 10.5 12.4 9.5 12 8.4H13.4C13.7 9.2 14.1 9.9 14.6 10.5C15.4 9.8 16 8.8 16.3 7.7H12.5V6.4ZM15.2 4.3H16.6V5.8H15.2V4.3Z" fill="var(--bg)"/>
-              </svg>
-              <span id="currentLangLabel">English</span>
-              <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div class="lang-dropdown-menu" id="langDropdownMenu" role="listbox" hidden>
-              <button type="button" class="lang-option active" role="option" data-lang-choice="en">
-                <span class="lang-code">US</span>
-                <span>English</span>
+          <div class="cd-nav-dropdown" id="cdNavProfileDropdown" hidden>
+            <div id="cdNpdSignedOutGroup">
+              <button type="button" class="cd-npd-sso" id="cdNpdSsoBtn" hidden>
+                <span class="cd-npd-dot"></span>
+                <span id="cdNpdSsoText">Continue with Codev</span>
               </button>
-              <button type="button" class="lang-option" role="option" data-lang-choice="ar">
-                <span class="lang-code">EG</span>
-                <span>العربية</span>
+              <button type="button" class="cd-npd-primary" id="cdNpdSignInBtn">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span data-cd="signInBtn">Sign in</span>
+              </button>
+              <div class="cd-npd-divider"></div>
+              <div class="cd-saved-wrap" id="cdNpdSavedOut" hidden></div>
+              <button type="button" class="cd-npd-item" id="cdNpdGuestSettingsBtn">
+                <i class="fa-solid fa-gear"></i>
+                <span data-cd="menuSettings">Settings</span>
+              </button>
+            </div>
+            <div id="cdNpdSignedInGroup" hidden>
+              <button type="button" class="cd-npd-item" id="cdNpdAccountBtn">
+                <i class="fa-regular fa-user"></i>
+                <span data-cd="menuAccount">Profile</span>
+              </button>
+              <button type="button" class="cd-npd-item" id="cdNpdSettingsBtn">
+                <i class="fa-solid fa-gear"></i>
+                <span data-cd="menuSettings">Settings</span>
+              </button>
+              <button type="button" class="cd-npd-item" id="cdNpdStaffBtn" hidden>
+                <i class="fa-solid fa-users-gear"></i>
+                <span data-cd="teamRespondersMenu">Team Responders</span>
+              </button>
+              <div class="cd-npd-divider"></div>
+              <div class="cd-saved-wrap" id="cdNpdSavedIn" hidden></div>
+              <button type="button" class="cd-npd-item danger" id="cdNpdSignOutBtn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span data-cd="menuSignOut">Sign Out</span>
               </button>
             </div>
           </div>
@@ -153,6 +156,150 @@
     </footer>
   </div>
 
-  <script src="../script.js"></script>
+  <!-- CODEV Profile Modal -->
+  <div class="codev-modal" id="cdAccountModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdAccBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdAccCloseBtn">×</button>
+      <div class="cd-prof-head">
+        <h3 data-cd="profileTitle">Profile</h3>
+        <p data-cd="profileSub">Manage your account details.</p>
+      </div>
+      <div class="cd-prof-user-row">
+        <label class="cd-avatar-edit-wrap" for="cdAvatarUploadIn" title="Change photo">
+          <div class="cd-big-av" id="cdAccAvatar">H</div>
+          <span class="cd-av-overlay"><i class="fa-solid fa-plus"></i></span>
+          <input type="file" id="cdAvatarUploadIn" accept="image/*" hidden />
+        </label>
+        <div class="cd-acc-meta">
+          <strong id="cdAccNameHeader">Hamza Gamal</strong>
+          <span class="cd-provider-pill" id="cdAccProvider">Google</span>
+        </div>
+      </div>
+      <form id="cdAccForm" class="codev-form">
+        <label class="form-label" data-cd="emailLabel">Email</label>
+        <input type="text" id="cdAccEmailIn" class="form-input" readonly />
+        <label class="form-label" data-cd="nameInAppLabel">Name in the site</label>
+        <input type="text" id="cdAccNameIn" class="form-input" required minlength="2" maxlength="60" />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cdAccCancelBtn" data-cd="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-cd="saveNameBtn">Save name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CODEV Settings Modal -->
+  <div class="codev-modal" id="cdSettingsModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdSetBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal cd-settings-modal">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdSetCloseBtn">×</button>
+      <div class="cd-set-hero">
+        <div class="cd-set-badge"><i class="fa-solid fa-sliders"></i></div>
+        <div>
+          <h3 data-cd="settingsTitle">Settings</h3>
+          <p data-cd="settingsDesc">Appearance, language, and account preferences synced across devices.</p>
+        </div>
+      </div>
+      <div class="cd-set-scroll">
+        <div id="cdSetAccountsBox" hidden></div>
+        <div class="cd-set-kicker" data-cd="sectionAppearance">APPEARANCE</div>
+        <div class="cd-set-row">
+          <div>
+            <strong data-cd="themeLabel">Theme</strong>
+            <small data-cd="themeSub">Switch between Obsidian Dark and Light mode.</small>
+          </div>
+          <div class="cd-seg-control" id="cdSetThemeSeg">
+            <button type="button" class="cd-seg-btn active" data-cd-theme="dark">Dark</button>
+            <button type="button" class="cd-seg-btn" data-cd-theme="light">Light</button>
+          </div>
+        </div>
+        <div class="cd-set-kicker" style="margin-top:14px;" data-cd="sectionLanguage">LANGUAGE</div>
+        <div class="cd-set-row">
+          <div>
+            <strong data-cd="langLabel">Language</strong>
+            <small data-cd="langSub">Choose English or Arabic interface.</small>
+          </div>
+          <div class="cd-seg-control" id="cdSetLangSeg">
+            <button type="button" class="cd-seg-btn active" data-cd-lang="en">English</button>
+            <button type="button" class="cd-seg-btn" data-cd-lang="ar">العربية</button>
+          </div>
+        </div>
+        <div class="cd-set-kicker" style="margin-top:14px;" data-cd="faqTitle">FREQUENTLY ASKED QUESTIONS</div>
+        <div class="cd-faq-list" id="cdFaqList"></div>
+      </div>
+      <div class="cd-set-footer" id="cdSetSignOutWrap" hidden>
+        <button type="button" class="btn btn-secondary cd-danger-btn" id="cdSetSignOutBtn" style="width:100%;justify-content:center;">
+          <i class="fa-solid fa-right-from-bracket"></i> <span data-cd="menuSignOut">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODEV Auth Modal -->
+  <div class="codev-modal" id="cdAuthModal" role="dialog" aria-modal="true" hidden>
+    <div class="codev-modal-backdrop" id="cdAuthBackdrop"></div>
+    <div class="codev-modal-dialog codev-modal-sm cd-lux-modal" style="text-align:center;">
+      <button type="button" class="modal-close-btn cd-abs-close" id="cdAuthCloseBtn">×</button>
+      <div id="cdSsoPane" hidden>
+        <div class="cd-auth-squircle"><img src="../logos/hg.png" alt="CODEV" /></div>
+        <h3 style="margin-bottom:8px;" id="cdSsoHeading">Continue with Codev Account</h3>
+        <p class="modal-subtitle" id="cdSsoSub" style="margin-bottom:14px;">Signed in across CODEV / Portfolio</p>
+        <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;" id="cdSsoContinueBtn">Continue</button>
+        <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;" id="cdSsoOtherBtn">Use another account</button>
+      </div>
+      <div id="cdSignInPane">
+        <div class="cd-auth-squircle"><img src="../logos/hg.png" alt="CODEV" /></div>
+        <h3 style="margin-bottom:6px;" id="cdAuthTitle">Sign in to CODEV Studio</h3>
+        <p class="modal-subtitle" id="cdAuthSub" style="margin-bottom:16px;">Chat directly with our official team members.</p>
+        <div id="cdAuthChoiceStep">
+          <button type="button" class="btn btn-secondary cd-pill-btn" style="width:100%;justify-content:center;margin-bottom:10px;" id="cdGoogleBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            <span data-cd="continueGoogle">Continue with Google</span>
+          </button>
+          <div class="cd-auth-or"><span>OR</span></div>
+          <button type="button" class="btn btn-secondary cd-pill-btn" style="width:100%;justify-content:center;" id="cdShowMethodsBtn">
+            <i class="fa-solid fa-user"></i>
+            <span data-cd="usePhoneOrEmail">Use phone or email</span>
+          </button>
+        </div>
+        <div id="cdAuthMethodsStep" hidden>
+          <button type="button" class="cd-back-link" id="cdAuthBackBtn"><i class="fa-solid fa-arrow-left"></i> <span data-cd="backBtn">Back</span></button>
+          <div class="cd-filter-row" style="justify-content:center;padding:0;margin-bottom:10px;">
+            <button type="button" class="cd-flt active" id="cdEmailTabBtn">Email</button>
+            <button type="button" class="cd-flt" id="cdPhoneTabBtn">Phone</button>
+          </div>
+          <form id="cdEmailForm" class="codev-form" style="text-align:start;">
+            <input type="text" id="cdAuthName" class="form-input" placeholder="Your Name" hidden />
+            <input type="email" id="cdAuthEmail" class="form-input" placeholder="Email" required />
+            <input type="password" id="cdAuthPwd" class="form-input" placeholder="Password (6+ chars)" minlength="6" required />
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdEmailSubmitBtn">Sign In</button>
+            <button type="button" class="btn btn-ghost" style="width:100%;justify-content:center;" id="cdToggleModeBtn">Need an account? Create one</button>
+          </form>
+          <div id="cdPhoneFormPane" class="codev-form" style="text-align:start;" hidden>
+            <input type="tel" id="cdPhoneIn" class="form-input" placeholder="+20 10 1234 5678" />
+            <div id="cdPhoneRecaptcha"></div>
+            <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdSendPhoneBtn">Send verification code</button>
+            <div id="cdPhoneCodeWrap" class="codev-form" hidden>
+              <input type="text" id="cdPhoneCodeIn" class="form-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+              <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" id="cdVerifyPhoneBtn">Verify &amp; Continue</button>
+            </div>
+          </div>
+        </div>
+        <p class="cd-auth-err" id="cdAuthErr" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="codev-toast" id="codevToast" hidden>
+    <span class="cd-toast-msg" id="codevToastMsg"></span>
+    <button type="button" class="cd-toast-undo" id="codevToastUndoBtn" hidden><i class="fa-solid fa-rotate-left"></i> <span>Undo</span></button>
+  </div>
+
+  <script src="../codev-api.js?v=1"></script>
+  <script src="../script.js?v=7"></script>
+  <script src="../codev-chat.js?v=9"></script>
+  <script src="../codev-support-ui.js?v=11"></script>
 </body>
 </html>
