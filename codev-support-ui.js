@@ -450,16 +450,37 @@
     return lastMsgs.slice(idx + 1).some((later) => later.senderRole === "founder" || later.senderRole === "admin" || later.senderRole === "staff");
   }
 
+  const CD_GUEST_TK_KEY = "cd_guest_tickets_v1";
+  const CD_GUEST_MSG_KEY = "cd_guest_msgs_v1";
+  const loadCdGuestTks = () => { try { const a = JSON.parse(localStorage.getItem(CD_GUEST_TK_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const saveCdGuestTks = (a) => { try { localStorage.setItem(CD_GUEST_TK_KEY, JSON.stringify(a || [])); } catch {} };
+  const loadCdGuestMsgs = () => { try { const o = JSON.parse(localStorage.getItem(CD_GUEST_MSG_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
+  const saveCdGuestMsgs = (o) => { try { localStorage.setItem(CD_GUEST_MSG_KEY, JSON.stringify(o || {})); } catch {} };
+  const cdGuestBannerHtml = () => {
+    const msg = isAr()
+      ? "وضع الضيف: محادثتك مؤقتة ومحفوظة على هذا الجهاز فقط ولن تصل لفريق CODEV. سجّل الدخول للمزامنة والإرسال المباشر."
+      : "Guest Mode: Temporary chat saved on this device only. Sign in to send live to CODEV Team.";
+    const btn = isAr() ? "تسجيل الدخول" : "Sign in";
+    return `<div class="guest-temp-banner"><span class="gtb-text"><i class="fa-solid fa-triangle-exclamation"></i><span>${esc(msg)}</span></span><button type="button" class="gtb-btn" data-cd-guest-signin="1">${esc(btn)}</button></div>`;
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-cd-guest-signin]")) openAuth(false);
+  });
+
   function renderMsgs(msgs) {
     if (!msgsEl) return;
     lastMsgs = Array.isArray(msgs) ? msgs : [];
-    const tk = tickets.find((x) => x.id === activeId);
+    const user = chat.getUser();
+    const isGuestTk = !user && String(activeId || "").startsWith("guest_");
+    const topBanner = isGuestTk ? cdGuestBannerHtml() : "";
+    const tkPool = user ? tickets : loadCdGuestTks();
+    const tk = tkPool.find((x) => x.id === activeId);
     const seen = Boolean(tk?.seenByAdmin || tk?.status === "replied");
     const seenAt = Number(tk?.seenByAdminAt || 0);
-    const meUid = chat.getUser()?.uid || "";
-    const amTeam = chat.isTeam();
-    const amFounder = chat.isFounder();
-    msgsEl.innerHTML = msgs.map((m, idx) => {
+    const meUid = user?.uid || "guest_local";
+    const amTeam = Boolean(user && chat.isTeam());
+    const amFounder = Boolean(user && chat.isFounder());
+    msgsEl.innerHTML = topBanner + msgs.map((m, idx) => {
       const founderMsg = m.senderRole === "founder" || m.senderRole === "admin";
       const staffMsg = m.senderRole === "staff";
       const teamSide = founderMsg || staffMsg;
@@ -548,16 +569,43 @@
     const visWrap = document.getElementById("cdVisitorStartWrap");
     if (ovBox) ovBox.hidden = !amTeam;
     if (visWrap) visWrap.hidden = amTeam;
-    const banned = (chat.isBanned() || tickets.some((x) => x.ownerBanned)) && !chat.isTeam();
+    let cdStartBanner = document.getElementById("cdStartGuestBanner");
+    if (!user && visWrap) {
+      if (!cdStartBanner) {
+        cdStartBanner = document.createElement("div");
+        cdStartBanner.id = "cdStartGuestBanner";
+        visWrap.prepend(cdStartBanner);
+      }
+      cdStartBanner.innerHTML = cdGuestBannerHtml();
+      cdStartBanner.hidden = false;
+    } else if (cdStartBanner) {
+      cdStartBanner.hidden = true;
+    }
+    const activeTk = tickets.find((x) => x.id === activeId);
+    const banned = Boolean(user) && !amTeam && (chat.isBanned() || tickets.some((x) => x.ownerBanned));
     document.getElementById("cdNewBannedLock").hidden = !banned;
     document.getElementById("cdNewFields").hidden = banned;
     document.getElementById("cdReplyBannedLock").hidden = !banned;
     if (replyForm) replyForm.hidden = banned;
+    let cdBanStrip = document.getElementById("cdAdminBanInfoStrip");
+    if (amTeam && activeTk?.ownerBanned && replyForm) {
+      if (!cdBanStrip) {
+        cdBanStrip = document.createElement("div");
+        cdBanStrip.id = "cdAdminBanInfoStrip";
+        cdBanStrip.className = "admin-ban-info-strip";
+        replyForm.before(cdBanStrip);
+      }
+      cdBanStrip.innerHTML = `<i class="fa-solid fa-shield-halved"></i><span>${esc(isAr() ? "هذا المستخدم محظور من الرد — يمكنك الإرسال بحرية كعضو فريق." : "User is banned from sending — Team can still reply.")}</span>`;
+      cdBanStrip.hidden = false;
+    } else if (cdBanStrip) {
+      cdBanStrip.hidden = true;
+    }
 
     if (!ticketsEl) return;
-    if (!user) { ticketsEl.innerHTML = `<div style="padding:16px;font-size:12.5px;color:var(--muted);text-align:center;">${isAr() ? "سجل دخول لعرض المحادثات" : "Sign in to view conversations"}</div>`; return; }
+    const pool = user ? tickets : loadCdGuestTks();
+    if (!user && !pool.length) { ticketsEl.innerHTML = `<div style="padding:16px;font-size:12.5px;color:var(--muted);text-align:center;">${isAr() ? "المحادثات المؤقتة على جهازك ستظهر هنا" : "Local temporary guest chats appear here"}</div>`; return; }
     const q = (searchIn?.value || "").trim().toLowerCase();
-    const vis = tickets.filter((tk) => {
+    const vis = pool.filter((tk) => {
       if (filter === "banned" && !tk.ownerBanned) return false;
       if (filter === "unanswered" && tk.status === "replied") return false;
       if (filter === "replied" && tk.status !== "replied") return false;
@@ -570,7 +618,10 @@
   }
 
   function openTicket(id) {
-    const tk = tickets.find((x) => x.id === id);
+    const user = chat.getUser();
+    const isGuestTk = !user && String(id || "").startsWith("guest_");
+    const pool = user ? tickets : loadCdGuestTks();
+    const tk = pool.find((x) => x.id === id);
     if (!tk) {
       activeId = null; newWrap.hidden = false; msgsWrap.hidden = true; stepper.hidden = true; staffBar.hidden = true;
       if (statusPill) statusPill.hidden = true;
@@ -581,18 +632,18 @@
     setCdSideOpen(false);
     newWrap.hidden = true; msgsWrap.hidden = false; stepper.hidden = false;
     document.getElementById("cdActiveTitle").textContent = tk.title;
-    document.getElementById("cdActiveMeta").textContent = `#${tk.ticketNumber} • ${tk.visitorName}`;
+    document.getElementById("cdActiveMeta").textContent = isGuestTk ? (isAr() ? "محادثة ضيف (محفوظة على الجهاز)" : "Guest Chat (Device-Only)") : `#${tk.ticketNumber} • ${tk.visitorName}`;
     if (statusPill) {
       statusPill.hidden = false;
       const st = tk.status || "opened";
-      statusPill.textContent = isAr() ? (st === "replied" ? "اترد عليك" : st === "reviewing" ? "قيد المراجعة" : "اتفتحت") : st;
+      statusPill.textContent = isGuestTk ? (isAr() ? "محلي مؤقت" : "Local Only") : (isAr() ? (st === "replied" ? "اترد عليك" : st === "reviewing" ? "قيد المراجعة" : "اتفتحت") : st);
     }
     const order = ["opened", "reviewing", "replied"], idx = Math.max(0, order.indexOf(tk.status || "opened"));
     stepper.querySelectorAll(".step-node").forEach((n, i) => { n.classList.toggle("done", i < idx || (i === idx && tk.status === "replied")); n.classList.toggle("active", i === idx); });
     stepper.querySelectorAll(".step-line").forEach((l, i) => l.classList.toggle("done", i < idx));
-    staffBar.hidden = !chat.isTeam();
+    staffBar.hidden = !(user && chat.isTeam());
     const rnBtn = document.getElementById("cdRenameTicketBtn");
-    if (rnBtn) rnBtn.hidden = !chat.isTeam();
+    if (rnBtn) rnBtn.hidden = !(user && chat.isTeam());
     const pinBtn = document.getElementById("cdPinBtn");
     if (pinBtn) {
       pinBtn.classList.toggle("is-active", Boolean(tk.pinned));
@@ -603,9 +654,10 @@
       banBtn.classList.toggle("is-active", Boolean(tk.ownerBanned));
       banBtn.setAttribute("data-tooltip", tk.ownerBanned ? (isAr() ? "فك الحظر" : "Unban") : (isAr() ? "حظر المستخدم" : "Ban User"));
     }
-    if (chat.isTeam() && !tk.seenByAdmin && !seenSent.has(id)) { seenSent.add(id); chat.markTicketSeen(id); }
+    if (user && chat.isTeam() && !tk.seenByAdmin && !seenSent.has(id)) { seenSent.add(id); chat.markTicketSeen(id); }
     renderLists();
-    chat.watchMessages(id, renderMsgs);
+    if (isGuestTk) { chat.stopMsgs(); renderMsgs(loadCdGuestMsgs()[id] || []); }
+    else chat.watchMessages(id, renderMsgs);
   }
 
   let cdRelayUrl = "";
@@ -737,9 +789,25 @@
   function sendCdVisitorReplyEmail() {}
 
   document.getElementById("cdNewSendBtn")?.addEventListener("click", async () => {
-    if (!chat.getUser()) { openAuth(false); return; }
     const p = newC.payload();
+    const hasMedia = p.images?.length || p.videos?.length || p.audioFiles?.length || p.files?.length || p.audios?.length;
+    if (!p.text && !hasMedia) return;
     const titleVal = (topicIn?.value || "").trim() || (isAr() ? "استفسار لفريق CODEV" : "CODEV Inquiry");
+    if (!chat.getUser()) {
+      const now = Date.now();
+      const gid = "guest_" + now;
+      const gTks = loadCdGuestTks();
+      gTks.unshift({ id: gid, title: titleVal, visitorName: isAr() ? "ضيف (محلي)" : "Guest", status: "opened", lastMessage: p.text || "[Attachment]", createdAt: now, updatedAt: now });
+      saveCdGuestTks(gTks);
+      const map = loadCdGuestMsgs();
+      map[gid] = [{ id: "gmsg_" + now, senderUid: "guest_local", senderName: isAr() ? "أنت (ضيف)" : "You (Guest)", senderRole: "visitor", ...p, createdAt: now }];
+      saveCdGuestMsgs(map);
+      if (topicIn) topicIn.value = "";
+      newC.clear();
+      showToast(isAr() ? "تم حفظ الرسالة محليًا على جهازك (وضع الضيف)" : "Saved locally on this device (Guest Mode)");
+      openTicket(gid);
+      return;
+    }
     try {
       const created = await chat.createTicket({ title: titleVal, senderPhoto: customAvatar || chat.getUser()?.photoURL || "", ...p });
       sendCodevEmailPing(titleVal, p.text);
@@ -752,8 +820,23 @@
 
   replyForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!activeId || !chat.getUser()) return;
+    if (!activeId) return;
     const p = repC.payload();
+    if (!p.text && !p.images?.length && !p.videos?.length && !p.audioFiles?.length && !p.files?.length && !p.audios?.length) return;
+    if (!chat.getUser()) {
+      if (!String(activeId).startsWith("guest_")) { openAuth(false); return; }
+      const now = Date.now();
+      const map = loadCdGuestMsgs();
+      const arr = map[activeId] || [];
+      arr.push({ id: "gmsg_" + now, senderUid: "guest_local", senderName: isAr() ? "أنت (ضيف)" : "You (Guest)", senderRole: "visitor", ...p, createdAt: now });
+      map[activeId] = arr;
+      saveCdGuestMsgs(map);
+      saveCdGuestTks(loadCdGuestTks().map((t) => t.id === activeId ? { ...t, lastMessage: p.text || "[Attachment]", updatedAt: now } : t));
+      repC.clear();
+      renderLists();
+      renderMsgs(arr);
+      return;
+    }
     const tk = tickets.find((x) => x.id === activeId);
     repC.clear();
     try {

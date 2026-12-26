@@ -3082,8 +3082,32 @@ html[dir="rtl"] .cd-sidebar { transform: translateX(105%); }
 
 @media (max-width: 780px) {
   .cd-rail { display: none; }
-  .cd-mob-menu { display: inline-flex; align-items: center; justify-content: center; }
-  .cd-sidebar { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 60; width: 265px; opacity: 1; border-inline-end-width: 1px; transform: translateX(-105%); transition: transform 0.25s ease; }
+  .cd-mob-menu { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cd-chat-head { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+  .cd-head-left { flex: 1 1 100%; min-width: 0; }
+  .cd-head-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  .cd-stepper { padding: 8px 10px; gap: 4px; font-size: 11px; justify-content: flex-start; overflow-x: auto; }
+  .cd-stepper .step-dot { width: 18px; height: 18px; font-size: 9px; }
+  .cd-stepper .step-line { width: 16px; }
+  .cd-sidebar { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 60; width: min(265px, calc(100% - 20px)); max-width: calc(100% - 20px); opacity: 1; border-inline-end-width: 1px; transform: translateX(-105%); transition: transform 0.25s ease; }
   html[dir="rtl"] .cd-sidebar { transform: translateX(105%); }
-  .cd-hub.side-open .cd-sidebar { transform: translateX(0); width: 265px; }
+  .cd-hub.side-open .cd-sidebar { transform: translateX(0); width: min(265px, calc(100% - 20px)); }
+}
+
+.guest-temp-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.38);
+  background: rgba(245, 158, 11, 0.08); color: #fde68a; font-size: 0.77rem; line-height: 1.45;
+  text-align: start; flex-wrap: wrap;
+}
+.guest-temp-banner .gtb-text { display: inline-flex; align-items: center; gap: 7px; flex: 1 1 180px; }
+.guest-temp-banner .gtb-btn {
+  border: 1px solid rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.16); color: #fff;
+  border-radius: 99px; padding: 4px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.guest-temp-banner .gtb-btn:hover { background: #ef4444; }
+.admin-ban-info-strip {
+  display: flex; align-items: center; gap: 8px; margin: 0 14px 6px; padding: 7px 11px; border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); color: #fcd34d;
+  font-size: 0.76rem; font-weight: 600;
 }
