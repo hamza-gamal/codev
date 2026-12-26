@@ -763,9 +763,37 @@
     }
   });
 
-  // Email notifications are now sent directly by codev-backend SMTP on every new ticket & reply
-  function sendCodevEmailPing() {}
-  function sendCdVisitorReplyEmail() {}
+  function sendCodevEmailPing(title, text) {
+    const u = chat.getUser();
+    if (!u || chat.isTeam()) return;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
+        subject: `[CODEV Support] ${title}`,
+        username: u.displayName || "Visitor",
+        email: u.email || "visitor@codev.studio",
+        Message: `${text || "[Attachment]"}\n\nFrom: ${u.displayName || "Visitor"} (${u.email || u.phoneNumber || ""})\nhttps://hamza-gamal.github.io/codev/#contact`
+      })
+    }).catch(() => {});
+  }
+  function sendCdVisitorReplyEmail(tk, replyText) {
+    if (!cdRelayUrl || !tk?.visitorEmail || !String(tk.visitorEmail).includes("@")) return;
+    fetch(cdRelayUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: tk.visitorEmail,
+        visitorName: tk.visitorName || "",
+        ticketNumber: tk.ticketNumber || "",
+        title: tk.title || "CODEV Support",
+        reply: replyText || "[Attachment]",
+        link: "https://hamza-gamal.github.io/codev/#contact"
+      })
+    }).catch(() => {});
+  }
 
   document.getElementById("cdNewSendBtn")?.addEventListener("click", async () => {
     const p = newC.payload();

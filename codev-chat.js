@@ -1,138 +1,385 @@
-(() => {
-  "use strict";
+/* CODEV Studio Live Team Chat & Auth Controller (Firebase table-hub-514616) */
+(function () {
+  const firebaseConfig = {
+    apiKey: "AIzaSyBlXhmRckcbwsAc9uX432CEnEbDRc3k7HE",
+    authDomain: "table-hub-514616.firebaseapp.com",
+    projectId: "table-hub-514616",
+    storageBucket: "table-hub-514616.firebasestorage.app",
+    messagingSenderId: "592566520210",
+    appId: "1:592566520210:web:57bf5c0c38aa05c9b5194b"
+  };
 
-  const SCOPE = "codev";
-  const FOUNDER_EMAIL = "thehamzagamal@gmail.com";
-  const ACCEPTED_KEY = "codev_support_auth_accepted_uid";
-  const DECLINED_KEY = "codev_support_auth_declined_uid";
-  const api = () => window.CodevApi;
+  const FOUNDER_EMAILS = ["thehamzagamal@gmail.com"];
+  const ACCEPTED_KEY = "hg_portfolio_auth_accepted_uid";
+  const DECLINED_KEY = "hg_portfolio_sso_declined_uid";
+  const CHUNK_CHAR_LIMIT = 520 * 1024;
+  const resolvedMediaCache = new Map();
 
-  let ticketsCb = null;
-  let msgsCb = null;
-  let activeTicketId = null;
-  let prefsCb = null;
-  let banCb = null;
-  let currentBan = false;
-  let lastPhoneNumber = "";
+  let app = null;
+  let auth = null;
+  let db = null;
 
-  const isFounder = u => Boolean(u && (u.isFounder || String(u.email || "").trim().toLowerCase() === FOUNDER_EMAIL));
-  const isTeamResponder = u => Boolean(u && (isFounder(u) || u.isTeam));
+  const SUPPORT_APP_NAME = "hg_support_hub";
 
-  function hydrateMessageShape(m) {
-    const atts = Array.isArray(m.attachments) ? m.attachments : [];
-    const resolve = u => (u ? api().resolveMediaUrl(u) : "");
-    const images = [];
-    const videos = [];
-    const audioFiles = [];
-    const audios = [];
-    const files = [];
-    atts.forEach(a => {
-      const url = resolve(a.url || (a.mediaId ? `/api/media/${a.mediaId}` : ""));
-      const k = a.kind || "";
-      if (k === "image" || String(a.type || "").startsWith("image/")) images.push(url);
-      else if (k === "video" || String(a.type || "").startsWith("video/")) videos.push({ name: a.name || "video.mp4", data: url, mediaId: a.mediaId });
-      else if (k === "voice") audios.push(url);
-      else if (k === "audioFile" || String(a.type || "").startsWith("audio/")) audioFiles.push({ name: a.name || "audio", data: url, mediaId: a.mediaId });
-      else files.push({ name: a.name || "file", data: url, mediaId: a.mediaId });
-    });
-    return { ...m, images, videos, audioFiles, audios, files };
+  if (typeof firebase !== "undefined") {
+    try {
+      app = firebase.apps.find((a) => a.name === SUPPORT_APP_NAME) || firebase.initializeApp(firebaseConfig, SUPPORT_APP_NAME);
+      auth = app.auth();
+      db = app.firestore();
+      try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch {}
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    } catch {}
   }
 
-  function getPendingSsoUser() {
-    const raw = api()?.getUser?.();
-    if (!raw) return null;
-    if (localStorage.getItem(ACCEPTED_KEY) === raw.uid || localStorage.getItem(DECLINED_KEY) === raw.uid) return null;
-    return raw;
+  let rawUser = null;
+  let isStaffFlag = false;
+  let staffDocs = [];
+  let ticketsUnsub = null;
+  let msgsUnsub = null;
+  let prefsUnsub = null;
+  let banUnsub = null;
+  let currentBan = null;
+  let phoneConfirmation = null;
+  let phoneRecaptcha = null;
+
+  function isFounder(user) {
+    return Boolean(user?.email && FOUNDER_EMAILS.includes(String(user.email).trim().toLowerCase()));
+  }
+
+  function isTeamResponder(user) {
+    return Boolean(isFounder(user) || isStaffFlag);
   }
 
   function getActiveUser() {
-    const raw = api()?.getUser?.();
-    if (!raw) return null;
-    return localStorage.getItem(ACCEPTED_KEY) === raw.uid ? raw : null;
+    if (!rawUser) return null;
+    return localStorage.getItem(ACCEPTED_KEY) === rawUser.uid ? rawUser : null;
+  }
+
+  function getPendingSsoUser() {
+    if (!rawUser) return null;
+    const acc = localStorage.getItem(ACCEPTED_KEY);
+    const dec = localStorage.getItem(DECLINED_KEY);
+    if (acc === rawUser.uid || dec === rawUser.uid) return null;
+    return rawUser;
+  }
+
+  async function refreshStaffRole(user) {
+    isStaffFlag = false;
+    if (!user || !db || isFounder(user)) return;
+    const email = String(user.email || "").trim().toLowerCase();
+    if (!email) return;
+    try {
+      const snap = await db.collection("codev_staff").doc(email).get();
+      isStaffFlag = snap.exists;
+    } catch { isStaffFlag = false; }
   }
 
   function emitAuth() {
     const u = getActiveUser();
     window.dispatchEvent(new CustomEvent("codev:chat-auth", {
-      detail: { user: u, pendingSsoUser: getPendingSsoUser(), isFounder: isFounder(u), isTeam: isTeamResponder(u) }
+      detail: { user: u, ssoUser: getPendingSsoUser(), isFounder: isFounder(u), isStaff: isTeamResponder(u) }
     }));
   }
 
-  async function fetchTickets() {
-    if (!ticketsCb) return;
+  const ticketsRef = () => (db ? db.collection("codev_tickets") : null);
+
+  function stopTickets() { if (ticketsUnsub) { try { ticketsUnsub(); } catch {} ticketsUnsub = null; } }
+  function stopMsgs() { if (msgsUnsub) { try { msgsUnsub(); } catch {} msgsUnsub = null; } }
+  function stopPrefs() { if (prefsUnsub) { try { prefsUnsub(); } catch {} prefsUnsub = null; } }
+  function stopBan() { if (banUnsub) { try { banUnsub(); } catch {} banUnsub = null; } currentBan = null; }
+
+  const prefsRef = (uid) => (db && uid ? db.collection("users").doc(uid).collection("portfolio").doc("prefs") : null);
+  async function getEmailRelayUrl() {
     const u = getActiveUser();
-    if (!u) { ticketsCb([]); return; }
+    if (!u || !isTeamResponder(u) || !db) return "";
     try {
-      const data = await api().request(`/api/support/${SCOPE}/tickets`);
-      ticketsCb((data.tickets || []).map(t => ({ ...t, title: t.customTitle || t.title || t.subject || "" })));
-    } catch {
-      ticketsCb([]);
+      const snap = await db.collection("portfolio_admin_config").doc("email_relay").get();
+      return snap.exists ? String(snap.data()?.url || "") : "";
+    } catch { return ""; }
+  }
+  async function saveEmailRelayUrl(url) {
+    const u = getActiveUser();
+    if (!u || !isFounder(u) || !db) throw new Error("founder-required");
+    await db.collection("portfolio_admin_config").doc("email_relay").set({ url: String(url || "").trim(), updatedAt: Date.now() });
+  }
+
+  function watchPrefs(onPrefs) {
+    stopPrefs();
+    const u = getActiveUser();
+    const ref = prefsRef(u?.uid);
+    if (!u || !ref) return;
+    prefsUnsub = ref.onSnapshot((snap) => {
+      if (snap.exists) onPrefs?.(snap.data() || {});
+    }, () => {});
+  }
+  async function savePrefs(patch) {
+    const u = getActiveUser();
+    const ref = prefsRef(u?.uid);
+    if (!u || !ref || !patch) return;
+    await ref.set({ ...patch, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  }
+
+  async function listStaffMembers() {
+    const u = getActiveUser();
+    if (!u || !isFounder(u) || !db) return [];
+    const snap = await db.collection("codev_staff").get();
+    staffDocs = snap.docs.map((d) => ({ email: d.id, ...(d.data() || {}) }));
+    return staffDocs;
+  }
+
+  async function addStaffMember(email, roleTitle) {
+    const u = getActiveUser();
+    if (!u || !isFounder(u) || !db) throw new Error("founder-required");
+    const clean = String(email || "").trim().toLowerCase();
+    if (!clean || !clean.includes("@")) throw new Error("invalid-email");
+    await db.collection("codev_staff").doc(clean).set({
+      email: clean,
+      role: String(roleTitle || "CODEV Team").trim().slice(0, 60),
+      addedAt: Date.now()
+    });
+    return listStaffMembers();
+  }
+
+  async function removeStaffMember(email) {
+    const u = getActiveUser();
+    if (!u || !isFounder(u) || !db) throw new Error("founder-required");
+    await db.collection("codev_staff").doc(String(email || "").trim().toLowerCase()).delete();
+    return listStaffMembers();
+  }
+
+  function watchBan(cb) {
+    stopBan();
+    const u = getActiveUser();
+    if (!u || !db || isTeamResponder(u)) { currentBan = null; cb?.(null); return; }
+    banUnsub = db.collection("banned_users").doc(u.uid).onSnapshot((s) => {
+      currentBan = s.exists ? (s.data() || { banned: true }) : null;
+      cb?.(currentBan);
+    }, () => {});
+  }
+
+  async function setUserBanned(uid, info = {}, shouldBan = true) {
+    const u = getActiveUser();
+    if (!u || !isTeamResponder(u) || !db || !uid) throw new Error("staff-required");
+    if (isFounder(u)) {
+      const banRef = db.collection("banned_users").doc(uid);
+      if (shouldBan) await banRef.set({ banned: true, email: info.email || "", name: info.name || "", bannedAt: Date.now() });
+      else await banRef.delete();
+    }
+    const ref = ticketsRef();
+    if (ref) {
+      const snap = await ref.where("ownerUid", "==", uid).get().catch(() => null);
+      if (snap && !snap.empty) {
+        const batch = db.batch();
+        snap.docs.forEach((d) => batch.update(d.ref, { ownerBanned: Boolean(shouldBan) }));
+        await batch.commit();
+      }
     }
   }
 
-  async function fetchMsgs() {
-    if (!msgsCb || !activeTicketId) return;
+  function watchTickets(onData, onErr) {
+    stopTickets();
     const u = getActiveUser();
-    if (!u) { msgsCb([]); return; }
-    try {
-      const data = await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(activeTicketId)}/messages`);
-      msgsCb((data.messages || []).map(hydrateMessageShape));
-    } catch {
-      msgsCb([]);
-    }
+    const ref = ticketsRef();
+    if (!u || !ref) { onData([]); return; }
+    const q = isTeamResponder(u) ? ref.orderBy("updatedAt", "desc").limit(100) : ref.where("ownerUid", "==", u.uid);
+    ticketsUnsub = q.onSnapshot((snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (Boolean(a.pinned) !== Boolean(b.pinned) ? (a.pinned ? -1 : 1) : Number(b.updatedAt || 0) - Number(a.updatedAt || 0)));
+      onData(list);
+    }, (e) => onErr?.(e));
   }
 
-  async function fetchPrefs() {
-    if (!prefsCb) return;
-    const u = getActiveUser();
-    if (!u) { prefsCb(null); return; }
-    try {
-      const data = await api().request(`/api/prefs/${SCOPE}`);
-      prefsCb(data.prefs || {});
-    } catch {
-      prefsCb(null);
-    }
+  function watchMessages(ticketId, onData) {
+    stopMsgs();
+    const ref = ticketsRef();
+    if (!ref || !ticketId) return;
+    msgsUnsub = ref.doc(ticketId).collection("messages").orderBy("createdAt", "asc").onSnapshot((snap) => {
+      onData(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    }, () => {});
   }
 
-  async function fetchBan() {
-    if (!banCb) return;
+  async function markTicketSeen(ticketId) {
     const u = getActiveUser();
-    if (!u || isTeamResponder(u)) {
-      currentBan = false;
-      banCb(false);
-      return;
-    }
-    try {
-      const data = await api().request(`/api/support/${SCOPE}/ban?uid=${encodeURIComponent(u.uid)}`);
-      currentBan = Boolean(data.banned);
-      banCb(currentBan);
-    } catch {
-      currentBan = false;
-      banCb(false);
-    }
+    const ref = ticketsRef();
+    if (!u || !isTeamResponder(u) || !ref || !ticketId) return;
+    await ref.doc(ticketId).update({ seenByAdmin: true, seenByAdminAt: Date.now() }).catch(() => {});
   }
 
-  if (api()) {
-    api().onAuthChange(() => {
-      emitAuth();
-      fetchTickets();
-      fetchMsgs();
-      fetchPrefs();
-      fetchBan();
+  async function storeChunk(docRef, item, kind) {
+    const data = String(item?.data || "");
+    if (!data || data.length <= 280 * 1024) {
+      return kind === "audio" ? { data } : { data, name: item?.name || kind, duration: Number(item?.duration || 0), mime: item?.mime || "" };
+    }
+    const mediaId = `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    const totalChunks = Math.ceil(data.length / CHUNK_CHAR_LIMIT);
+    const col = docRef.collection("media");
+    for (let i = 0; i < totalChunks; i += 1) {
+      await col.doc(`${mediaId}_${i}`).set({ mediaId, index: i, data: data.slice(i * CHUNK_CHAR_LIMIT, (i + 1) * CHUNK_CHAR_LIMIT), createdAt: Date.now() });
+    }
+    return { chunked: true, mediaId, chunkCount: totalChunks, name: item?.name || kind, duration: Number(item?.duration || 0), mime: item?.mime || "" };
+  }
+
+  async function prepareMedia(docRef, p) {
+    const images = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+    const videos = [];
+    for (const v of (p.videos || [])) videos.push(await storeChunk(docRef, v, "video"));
+    const audioFiles = [];
+    for (const af of (p.audioFiles || [])) audioFiles.push(await storeChunk(docRef, af, "audioFile"));
+    const files = [];
+    for (const f of (p.files || [])) files.push(await storeChunk(docRef, f, "file"));
+    const audios = [];
+    for (const a of (p.audios || [])) {
+      const s = await storeChunk(docRef, { data: a }, "audio");
+      audios.push(s.chunked ? s : s.data);
+    }
+    return { images, videos, audioFiles, files, audios };
+  }
+
+  async function loadChunkedMedia(ticketId, mediaId) {
+    const key = `${ticketId}:${mediaId}`;
+    if (resolvedMediaCache.has(key)) return resolvedMediaCache.get(key);
+    const ref = ticketsRef();
+    if (!ref) return "";
+    const snap = await ref.doc(ticketId).collection("media").where("mediaId", "==", mediaId).get();
+    const joined = snap.docs.map((d) => d.data()).sort((a, b) => Number(a.index || 0) - Number(b.index || 0)).map((d) => d.data || "").join("");
+    if (joined) resolvedMediaCache.set(key, joined);
+    return joined;
+  }
+
+  function buildPreview(text, p) {
+    if (text) return text.slice(0, 140);
+    if (p.videos?.length) return `[${p.videos.length} Video]`;
+    if (p.audioFiles?.length) return `[Audio: ${p.audioFiles[0].name || "Audio"}]`;
+    if (p.audios?.length) return "[Voice Message]";
+    if (p.images?.length) return `[${p.images.length} Image]`;
+    if (p.files?.length) return `[File: ${p.files[0].name || "File"}]`;
+    return "";
+  }
+
+  function getSenderMeta(user, customPhoto) {
+    if (isFounder(user)) {
+      return { senderRole: "founder", senderName: "Hamza Gamal", senderPhoto: "./logos/hg.png" };
+    }
+    const ph = String(customPhoto || user.photoURL || "");
+    if (isStaffFlag) {
+      return { senderRole: "staff", senderName: user.displayName || user.email?.split("@")[0] || "CODEV Team", senderPhoto: ph };
+    }
+    return { senderRole: "visitor", senderName: user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User", senderPhoto: ph };
+  }
+
+  async function createTicket(payload) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const ref = ticketsRef();
+    const now = Date.now();
+    const text = String(payload.text || "").trim();
+    if (!text && !payload.images?.length && !payload.videos?.length && !payload.audioFiles?.length && !payload.files?.length && !payload.audios?.length) throw new Error("Empty");
+
+    const docRef = ref.doc();
+    const meta = getSenderMeta(u, payload.senderPhoto);
+    const teamResponder = isTeamResponder(u);
+    const summary = buildPreview(text, payload);
+
+    const tkData = {
+      ticketNumber: Math.floor(1000 + Math.random() * 9000),
+      title: String(payload.title || "CODEV Support").trim().slice(0, 120),
+      status: "opened",
+      seenByAdmin: teamResponder,
+      seenByAdminAt: teamResponder ? now : 0,
+      ownerUid: u.uid,
+      visitorName: meta.senderName,
+      visitorEmail: u.email || u.phoneNumber || "",
+      visitorPhoto: meta.senderPhoto,
+      lastMessage: summary,
+      lastSenderRole: meta.senderRole,
+      createdAt: now,
+      updatedAt: now
+    };
+    await docRef.set(tkData);
+    const synced = await prepareMedia(docRef, payload);
+    await docRef.collection("messages").doc().set({
+      ...meta,
+      senderUid: u.uid,
+      text,
+      ...synced,
+      delivered: true,
+      createdAt: now
     });
-    api().onEvent("support_updated", data => {
-      if (data?.scope && data.scope !== SCOPE) return;
-      fetchTickets();
-      if (!data?.ticketId || data.ticketId === activeTicketId) fetchMsgs();
+    const nextStatus = teamResponder ? "replied" : "reviewing";
+    await docRef.update({ status: nextStatus, updatedAt: Date.now() });
+    return { id: docRef.id, ...tkData, status: nextStatus };
+  }
+
+  async function sendMessage(ticketId, payload) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const ref = ticketsRef();
+    const text = String(payload.text || "").trim();
+    if (!text && !payload.images?.length && !payload.videos?.length && !payload.audioFiles?.length && !payload.files?.length && !payload.audios?.length) return;
+
+    const now = Date.now();
+    const meta = getSenderMeta(u, payload.senderPhoto);
+    const teamResponder = isTeamResponder(u);
+    const docRef = ref.doc(ticketId);
+    const synced = await prepareMedia(docRef, payload);
+    const batch = db.batch();
+    batch.set(docRef.collection("messages").doc(), {
+      ...meta,
+      senderUid: u.uid,
+      text,
+      ...synced,
+      delivered: true,
+      createdAt: now
     });
-    api().onEvent("prefs_updated", data => {
-      if (data?.scope === SCOPE && prefsCb) prefsCb(data.prefs || {});
-    });
-    api().onEvent("support_ban_updated", data => {
-      if (data?.scope && data.scope !== SCOPE) return;
-      fetchBan();
-    });
-    api().onEvent("staff_updated", () => {
+    const patch = { lastMessage: buildPreview(text, payload), lastSenderRole: meta.senderRole, status: teamResponder ? "replied" : "reviewing", updatedAt: now };
+    if (teamResponder) { patch.seenByAdmin = true; patch.seenByAdminAt = now; }
+    else { patch.seenByAdmin = false; }
+    batch.update(docRef, patch);
+    await batch.commit();
+  }
+
+  async function setPinned(ticketId, pinned) {
+    const u = getActiveUser();
+    if (!u || !isTeamResponder(u)) return;
+    await ticketsRef()?.doc(ticketId).update({ pinned: Boolean(pinned) });
+  }
+
+  async function renameTicket(ticketId, nextTitle) {
+    const u = getActiveUser();
+    if (!u || !isTeamResponder(u)) return;
+    const clean = String(nextTitle || "").trim().slice(0, 120);
+    if (!clean || !ticketId) return;
+    await ticketsRef()?.doc(ticketId).update({ title: clean, updatedAt: Date.now() });
+  }
+
+  async function editMessage(ticketId, messageId, newText) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const clean = String(newText || "").trim();
+    if (!clean) throw new Error("empty-message");
+    const docRef = ticketsRef()?.doc(ticketId);
+    if (!docRef || !messageId) return;
+    await docRef.collection("messages").doc(messageId).update({ text: clean, editedAt: Date.now() });
+    await docRef.update({ lastMessage: clean.slice(0, 140), updatedAt: Date.now() }).catch(() => {});
+  }
+
+  async function deleteMessage(ticketId, messageId) {
+    const u = getActiveUser();
+    if (!u) throw new Error("auth-required");
+    if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
+    const docRef = ticketsRef()?.doc(ticketId);
+    if (!docRef || !messageId) return;
+    await docRef.collection("messages").doc(messageId).delete();
+  }
+
+  if (auth) {
+    auth.onAuthStateChanged(async (user) => {
+      rawUser = user || null;
+      await refreshStaffRole(rawUser);
       emitAuth();
     });
   }
@@ -140,194 +387,69 @@
   window.CodevTeamChat = {
     getUser: getActiveUser,
     getPendingSsoUser,
-    getSavedAccounts: () => api()?.getSavedAccounts?.() || [],
     isFounder: () => isFounder(getActiveUser()),
     isTeam: () => isTeamResponder(getActiveUser()),
-    acceptSso() {
-      const raw = api()?.getUser?.();
-      if (!raw) return;
-      localStorage.setItem(ACCEPTED_KEY, raw.uid);
-      localStorage.removeItem(DECLINED_KEY);
-      emitAuth();
-      fetchTickets();
-      fetchMsgs();
-      fetchPrefs();
-      fetchBan();
-    },
-    declineSso() {
-      const raw = api()?.getUser?.();
-      if (raw) localStorage.setItem(DECLINED_KEY, raw.uid);
-      localStorage.removeItem(ACCEPTED_KEY);
-      emitAuth();
-    },
-    async switchAccount(uid) {
-      const u = await api().switchAccount(uid);
-      if (u) {
-        localStorage.setItem(ACCEPTED_KEY, u.uid);
-        localStorage.removeItem(DECLINED_KEY);
-        emitAuth();
-        fetchTickets();
-        fetchMsgs();
-        fetchPrefs();
-        fetchBan();
-      }
-      return u;
-    },
+    acceptSso() { if (!rawUser) return; localStorage.setItem(ACCEPTED_KEY, rawUser.uid); localStorage.removeItem(DECLINED_KEY); emitAuth(); },
+    declineSso() { if (rawUser) localStorage.setItem(DECLINED_KEY, rawUser.uid); localStorage.removeItem(ACCEPTED_KEY); emitAuth(); },
     async signInGoogle(loginHint = "") {
-      const u = await api().signInGooglePopup(loginHint);
-      if (u) {
-        localStorage.setItem(ACCEPTED_KEY, u.uid);
-        localStorage.removeItem(DECLINED_KEY);
-        emitAuth();
-      }
-      return u;
+      const p = new firebase.auth.GoogleAuthProvider();
+      const params = { prompt: "select_account" };
+      if (loginHint) params.login_hint = String(loginHint).trim();
+      p.setCustomParameters(params);
+      const res = await auth.signInWithPopup(p);
+      if (res?.user) { localStorage.setItem(ACCEPTED_KEY, res.user.uid); localStorage.removeItem(DECLINED_KEY); await refreshStaffRole(res.user); emitAuth(); }
     },
     async signInEmail(email, pwd) {
-      const u = await api().loginEmail(email, pwd);
-      if (u) {
-        localStorage.setItem(ACCEPTED_KEY, u.uid);
-        localStorage.removeItem(DECLINED_KEY);
-        emitAuth();
-      }
-      return u;
+      const res = await auth.signInWithEmailAndPassword(email, pwd);
+      if (res?.user) { localStorage.setItem(ACCEPTED_KEY, res.user.uid); localStorage.removeItem(DECLINED_KEY); await refreshStaffRole(res.user); emitAuth(); }
     },
     async createEmailAccount(email, pwd, name) {
-      const u = await api().registerEmail(email, pwd, name);
-      if (u) {
-        localStorage.setItem(ACCEPTED_KEY, u.uid);
-        localStorage.removeItem(DECLINED_KEY);
-        emitAuth();
-      }
-      return u;
+      const res = await auth.createUserWithEmailAndPassword(email, pwd);
+      if (name) await res.user.updateProfile({ displayName: name });
+      if (res?.user) { localStorage.setItem(ACCEPTED_KEY, res.user.uid); localStorage.removeItem(DECLINED_KEY); emitAuth(); }
     },
-    async signOut() {
-      const cur = api()?.getUser?.();
+    signOut() {
       localStorage.removeItem(ACCEPTED_KEY);
-      if (cur) localStorage.setItem(DECLINED_KEY, cur.uid);
-      await api().signOut();
-      ticketsCb?.([]);
-      msgsCb?.([]);
-      prefsCb?.(null);
-      banCb?.(false);
-      emitAuth();
+      if (rawUser) localStorage.setItem(DECLINED_KEY, rawUser.uid);
+      stopTickets(); stopMsgs(); stopPrefs(); stopBan(); isStaffFlag = false; emitAuth();
     },
     async updateDisplayName(nextName) {
-      return await api().updateProfile({ displayName: String(nextName || "").trim() });
+      const u = getActiveUser();
+      if (!u) throw new Error("auth-required");
+      const clean = String(nextName || "").trim();
+      await u.updateProfile({ displayName: clean });
+      await savePrefs({ displayName: clean });
+      emitAuth();
     },
     async updateProfilePhoto(photoData) {
-      return await api().updateProfile({ photoURL: String(photoData || "") });
+      const u = getActiveUser();
+      if (!u) throw new Error("auth-required");
+      await savePrefs({ photoData: String(photoData || "") });
     },
-    async sendPhoneCode(phoneNumber) {
-      lastPhoneNumber = String(phoneNumber || "").trim();
-      await api().requestPhoneOtp(lastPhoneNumber, false);
+    async sendPhoneCode(phoneNumber, containerId) {
+      if (!auth) throw new Error("Firebase not loaded");
+      if (phoneRecaptcha) { try { phoneRecaptcha.clear(); } catch {} phoneRecaptcha = null; }
+      phoneRecaptcha = new firebase.auth.RecaptchaVerifier(containerId, { size: "normal" });
+      phoneConfirmation = await auth.signInWithPhoneNumber(phoneNumber, phoneRecaptcha);
       return true;
     },
-    async verifyPhoneCode(code, phoneNumber) {
-      const u = await api().verifyPhoneOtp(phoneNumber || lastPhoneNumber, code);
-      lastPhoneNumber = "";
-      if (u) {
-        localStorage.setItem(ACCEPTED_KEY, u.uid);
+    async verifyPhoneCode(code) {
+      if (!phoneConfirmation) throw new Error("no-phone-session");
+      const res = await phoneConfirmation.confirm(code);
+      if (phoneRecaptcha) { try { phoneRecaptcha.clear(); } catch {} phoneRecaptcha = null; }
+      phoneConfirmation = null;
+      if (res?.user) {
+        localStorage.setItem(ACCEPTED_KEY, res.user.uid);
         localStorage.removeItem(DECLINED_KEY);
+        await refreshStaffRole(res.user);
         emitAuth();
       }
-      return u;
+      return res?.user;
     },
-    watchTickets(cb) { ticketsCb = cb; fetchTickets(); },
-    stopTickets() { ticketsCb = null; },
-    watchMessages(ticketId, cb) { activeTicketId = ticketId; msgsCb = cb; fetchMsgs(); },
-    stopMsgs() { activeTicketId = null; msgsCb = null; },
-    watchPrefs(cb) { prefsCb = cb; fetchPrefs(); },
-    stopPrefs() { prefsCb = null; },
-    async savePrefs(patch) {
-      if (!getActiveUser()) return;
-      await api().request(`/api/prefs/${SCOPE}`, { method: "PUT", body: JSON.stringify(patch || {}) });
-    },
-    watchBan(cb) { banCb = cb; fetchBan(); },
-    stopBan() { banCb = null; currentBan = false; },
+    watchTickets, stopTickets, watchMessages, stopMsgs, watchPrefs, stopPrefs, savePrefs, watchBan, stopBan,
     isBanned: () => Boolean(currentBan),
-    async listStaffMembers() {
-      if (!isTeamResponder(getActiveUser())) return [];
-      const data = await api().request(`/api/support/${SCOPE}/staff`);
-      return data.staff || [];
-    },
-    async addStaffMember(email) {
-      if (!isFounder(getActiveUser())) throw new Error("founder-only");
-      await api().request(`/api/support/${SCOPE}/staff`, { method: "POST", body: JSON.stringify({ email, role: "staff" }) });
-    },
-    async removeStaffMember(email) {
-      if (!isFounder(getActiveUser())) throw new Error("founder-only");
-      await api().request(`/api/support/${SCOPE}/staff/${encodeURIComponent(email)}`, { method: "DELETE" });
-    },
-    async getEmailRelayUrl() {
-      if (!isFounder(getActiveUser())) return "";
-      const data = await api().request(`/api/support/${SCOPE}/admin-config`);
-      return data.relayUrl || "";
-    },
-    async saveEmailRelayUrl(url) {
-      if (!isFounder(getActiveUser())) throw new Error("founder-only");
-      await api().request(`/api/support/${SCOPE}/admin-config`, { method: "PUT", body: JSON.stringify({ relayUrl: String(url || "").trim() }) });
-    },
-    async setUserBanned(userId, banInfoOrBool, maybeBanned) {
-      if (!isTeamResponder(getActiveUser())) throw new Error("team-only");
-      const banned = typeof banInfoOrBool === "boolean" ? banInfoOrBool : Boolean(maybeBanned);
-      const email = typeof banInfoOrBool === "object" && banInfoOrBool ? (banInfoOrBool.email || "") : "";
-      await api().request(`/api/support/${SCOPE}/ban`, { method: "POST", body: JSON.stringify({ uid: userId, email, banned }) });
-      await fetchTickets();
-    },
-    async setPinned(ticketId, pinned) {
-      if (!isTeamResponder(getActiveUser())) return;
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}`, { method: "PATCH", body: JSON.stringify({ pinned: Boolean(pinned) }) });
-      await fetchTickets();
-    },
-    async renameTicket(ticketId, nextTitle) {
-      if (!isTeamResponder(getActiveUser())) return;
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}`, { method: "PATCH", body: JSON.stringify({ customTitle: String(nextTitle || "").trim().slice(0, 120) }) });
-      await fetchTickets();
-    },
-    async markTicketSeen(ticketId) {
-      if (!isTeamResponder(getActiveUser())) return;
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}`, { method: "PATCH", body: JSON.stringify({ seenByAdmin: true, unreadByAdmin: false }) }).catch(() => {});
-    },
-    async createTicket(payload) {
-      const u = getActiveUser();
-      if (!u) throw new Error("auth-required");
-      if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
-      const res = await api().request(`/api/support/${SCOPE}/tickets`, { method: "POST", body: JSON.stringify(payload || {}) });
-      await fetchTickets();
-      return { ...(res.ticket || {}), id: res.id };
-    },
-    async sendMessage(ticketId, payload) {
-      const u = getActiveUser();
-      if (!u) throw new Error("auth-required");
-      if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}/messages`, { method: "POST", body: JSON.stringify(payload || {}) });
-      await fetchMsgs();
-      await fetchTickets();
-    },
-    async editMessage(ticketId, messageId, newText) {
-      const u = getActiveUser();
-      if (!u) throw new Error("auth-required");
-      if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}/messages/${encodeURIComponent(messageId)}`, { method: "PATCH", body: JSON.stringify({ text: newText }) });
-      await fetchMsgs();
-      await fetchTickets();
-    },
-    async deleteMessage(ticketId, messageId) {
-      const u = getActiveUser();
-      if (!u) throw new Error("auth-required");
-      if (currentBan && !isTeamResponder(u)) throw new Error("visitor-banned");
-      await api().request(`/api/support/${SCOPE}/tickets/${encodeURIComponent(ticketId)}/messages/${encodeURIComponent(messageId)}`, { method: "DELETE" });
-      await fetchMsgs();
-      await fetchTickets();
-    },
-    async loadChunkedMedia(arg1, arg2) {
-      if (typeof arg1 === "object" && arg1) {
-        if (arg1.dataUrl || arg1.data) return arg1.dataUrl || arg1.data;
-        if (arg1.url) return api().resolveMediaUrl(arg1.url);
-        if (arg1.mediaId) return api().resolveMediaUrl(`/api/media/${arg1.mediaId}`);
-      }
-      if (arg2) return api().resolveMediaUrl(`/api/media/${arg2}`);
-      return null;
-    }
+    listStaffMembers, addStaffMember, removeStaffMember,
+    getEmailRelayUrl, saveEmailRelayUrl,
+    setUserBanned, setPinned, renameTicket, markTicketSeen, createTicket, sendMessage, editMessage, deleteMessage, loadChunkedMedia
   };
 })();
