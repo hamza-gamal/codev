@@ -1062,5 +1062,10 @@
   <script type="module" src="./js/network-ui.js"></script>
   <script src="./codev-chat.js?v=13"></script>
   <script src="./codev-support-ui.js?v=13"></script>
+  <script>
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+    }
+  </script>
 </body>
 </html>
