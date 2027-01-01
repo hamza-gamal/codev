@@ -1,0 +1,23 @@
+{
+  "name": "CODEV Studio",
+  "short_name": "CODEV",
+  "description": "Digital product studio by Hamza Gamal — Codev Note, Codev Grid, Codev Quran, and CodevSave.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0b0d13",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "brand-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

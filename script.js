@@ -33,7 +33,7 @@
         'Discover the vision behind Codev, our product principles, and the roadmap from solo web tools to a full digital studio.',
       ctaStoryBtn: 'Read About Codev →',
 
-      statProductsNum: '3+',
+      statProductsNum: '4+',
       statProductsLabel: 'Live Web Products',
       statFastNum: '100%',
       statFastLabel: 'Browser-Ready & Fast',
@@ -57,6 +57,14 @@
       prodQuranDesc:
         'Serene Holy Quran platform for reading and listening with bookmarks, custom sleep audio playlists, search, and synced preferences.',
       prodQuranCta: 'Open Codev Quran →',
+      prodSaveTitle: 'CodevSave',
+      prodSaveDesc:
+        'Clean, ad-free media saver & personal cloud library for downloading HD videos, reels, music (MP3), and cover artwork cleanly across devices.',
+      prodSaveCta: 'Launch CodevSave →',
+      installApp: 'Install App',
+      showcaseBadge: 'INTERACTIVE PRODUCT REEL',
+      showcaseTitle: 'See CODEV Apps in Action',
+      showcaseLaunchCta: 'Open App ↗',
 
       servicesTitle: 'What Codev Builds',
       servicesSub: 'Focused engineering from concept to deployment.',
@@ -194,12 +202,12 @@
         'اكتشف الرؤية خلف CODEV، ومبادئنا في بناء المنتجات، ورحلتنا من أدوات ويب فردية إلى استوديو رقمي متكامل.',
       ctaStoryBtn: 'اقرأ عن CODEV ←',
 
-      statProductsNum: '3+',
+      statProductsNum: '+4',
       statProductsLabel: 'منتجات ويب متاحة الآن',
       statFastNum: '100%',
       statFastLabel: 'جاهزة وسريعة على المتصفح',
       statOfflineNum: '24/7',
-      statOfflineLabel: 'بنية تعمل دون إنترنت',
+      statOfflineLabel: 'أداء فوري في كل الأوقات',
 
       productsTitle: 'منتجاتنا',
       productsSub: 'تطبيقات ويب حقيقية تم بناؤها ضمن منظومة CODEV.',
@@ -218,6 +226,14 @@
       prodQuranDesc:
         'منصة متكاملة للقرآن الكريم قراءة واستماعًا مع العلامات المرجعية وقوائم التشغيل الليلية والبحث السريع والمزامنة السحابية.',
       prodQuranCta: 'فتح Codev Quran ←',
+      prodSaveTitle: 'CodevSave',
+      prodSaveDesc:
+        'منصة نظيفة وخالية من الإعلانات لحفظ وتحميل الفيديوهات والريلز والصوتيات والصور بجودة عالية ومزامنتها عبر أجهزتك.',
+      prodSaveCta: 'تشغيل CodevSave ←',
+      installApp: 'تثبيت التطبيق',
+      showcaseBadge: 'عرض تفاعلي للمنتجات',
+      showcaseTitle: 'شاهد تطبيقات CODEV أثناء العمل',
+      showcaseLaunchCta: 'فتح التطبيق ↗',
 
       servicesTitle: 'ما الذي نبنيه في CODEV',
       servicesSub: 'هندسة متقنة من الفكرة حتى الإطلاق.',
@@ -463,13 +479,119 @@
     });
   }
 
-  // Pure SVG Path-Morphing Intro: CODEV -> CV -> </>
+  // Navbar scroll animation
+  const siteNavbar = document.querySelector('.navbar');
+  if (siteNavbar) {
+    const syncNavScroll = () => siteNavbar.classList.toggle('scrolled', window.scrollY > 24);
+    syncNavScroll();
+    window.addEventListener('scroll', syncNavScroll, { passive: true });
+  }
+
+  // PWA Install App trigger (visible when installable)
+  const codevInstallBtn = document.getElementById('codevInstallBtn');
+  let deferredInstallPrompt = null;
+  const isStandalonePwa = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (codevInstallBtn && !isStandalonePwa) codevInstallBtn.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (codevInstallBtn) codevInstallBtn.hidden = true;
+  });
+  codevInstallBtn?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch {}
+    deferredInstallPrompt = null;
+    codevInstallBtn.hidden = true;
+  });
+
+  // Pure SVG Path-Morphing Intro: CODEV -> CV -> </> (only visible on first visit)
   const codevIntro = document.getElementById('codevIntro');
-  if (codevIntro) {
+  if (codevIntro && codevIntro.style.display !== 'none') {
     setTimeout(() => codevIntro.classList.add('step-cv'), 420);
     setTimeout(() => codevIntro.classList.add('step-morph'), 950);
     setTimeout(() => codevIntro.classList.add('intro-done'), 1850);
   }
+
+  // Interactive CODEV Studio Product Reel Showcase
+  (function initProductShowcase() {
+    const stage = document.getElementById('showcaseStage');
+    const tabs = document.querySelectorAll('#showcaseTabs [data-sc-app]');
+    const scenes = document.querySelectorAll('[data-sc-scene]');
+    const playBtn = document.getElementById('showcasePlayBtn');
+    const progressEl = document.getElementById('showcaseProgressFill');
+    const urlEl = document.getElementById('showcaseUrl');
+    const captionEl = document.getElementById('showcaseCaption');
+    const launchBtn = document.getElementById('showcaseLaunchBtn');
+    if (!stage || !tabs.length) return;
+
+    const APPS = ['note', 'grid', 'quran', 'save'];
+    const META = {
+      note: {
+        url: 'hamza-gamal.github.io/note',
+        href: 'https://hamza-gamal.github.io/note',
+        en: 'Capture formatted notes, voice memos, tables, and media in one fast workspace.',
+        ar: 'دوّن ملاحظاتك بالتنسيق الكامل، التسجيلات الصوتية، الجداول، والوسائط في مساحة سريعة ومتزامنة.'
+      },
+      grid: {
+        url: 'hamza-gamal.github.io/table',
+        href: 'https://hamza-gamal.github.io/table',
+        en: 'Interactive Excel-style grids with live =SUM() formulas and built-in Codev AI Copilot.',
+        ar: 'جداول تفاعلية تدعم معادلات Excel الحية مع مساعد Codev AI المدمج لبناء الجداول تلقائيًا.'
+      },
+      quran: {
+        url: 'hamza-gamal.github.io/quran',
+        href: 'https://hamza-gamal.github.io/quran',
+        en: 'Distraction-free Holy Quran reading & audio listening with focus mode and prayer timer.',
+        ar: 'منصة هادئة للقرآن الكريم قراءةً واستماعًا مع وضع التركيز ومؤقت الصلاة القادمة.'
+      },
+      save: {
+        url: 'hamza-gamal.github.io/save',
+        href: 'https://hamza-gamal.github.io/save',
+        en: 'Clean, ad-free downloader to save HD videos, reels, and MP3 tracks across your devices.',
+        ar: 'منصة نظيفة بلا إعلانات لحفظ وتحميل الفيديوهات والريلز والصوتيات بجودة عالية عبر أجهزتك.'
+      }
+    };
+
+    let activeIdx = 0;
+    let playing = true;
+    let pct = 0;
+
+    function selectApp(key, resetPct = true) {
+      activeIdx = Math.max(0, APPS.indexOf(key));
+      stage.dataset.activeApp = key;
+      tabs.forEach((b) => b.classList.toggle('active', b.dataset.scApp === key));
+      scenes.forEach((s) => s.classList.toggle('active', s.dataset.scScene === key));
+      const m = META[key] || META.note;
+      if (urlEl) urlEl.textContent = m.url;
+      if (captionEl) captionEl.textContent = currentLang === 'ar' ? m.ar : m.en;
+      if (launchBtn) launchBtn.href = m.href;
+      if (resetPct) { pct = 0; if (progressEl) progressEl.style.width = '0%'; }
+    }
+
+    tabs.forEach((b) => b.addEventListener('click', () => selectApp(b.dataset.scApp, true)));
+    playBtn?.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.innerHTML = playing
+        ? '<i class="fa-solid fa-pause" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-play" aria-hidden="true"></i>';
+    });
+    window.addEventListener('codev:langchange', () => selectApp(APPS[activeIdx], false));
+
+    selectApp('note', true);
+    setInterval(() => {
+      if (!playing) return;
+      pct += 2.5;
+      if (pct >= 100) {
+        selectApp(APPS[(activeIdx + 1) % APPS.length], true);
+      } else if (progressEl) {
+        progressEl.style.width = `${pct}%`;
+      }
+    }, 150);
+  })();
 
   // Mobile Menu Toggle
   const menuToggle = document.getElementById('menuToggle');

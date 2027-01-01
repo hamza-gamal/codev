@@ -1,8 +1,9 @@
-const CACHE_NAME = "codev-hub-v1";
+const CACHE_NAME = "codev-hub-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./about/index.html",
+  "./manifest.json",
   "./style.css",
   "./script.js",
   "./codev-chat.js",
@@ -10,6 +11,7 @@ const STATIC_ASSETS = [
   "./brand-logo.png",
   "./brand-logo.svg",
   "./logo.svg",
+  "./logos/save.svg",
   "./hq-bg.jpg",
   "./assets/default-avatar.svg"
 ];

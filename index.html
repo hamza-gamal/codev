@@ -38,10 +38,12 @@
       }
     }
   </script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=17" />
+  <link rel="stylesheet" href="./style.css?v=18" />
 </head>
 <body>
   <div class="codev-intro" id="codevIntro" style="background:#000000;">
@@ -61,6 +63,19 @@
       <path class="intro-v-path" d="M 304 30 L 332 90 L 360 30" />
     </svg>
   </div>
+  <script>
+    try {
+      if (localStorage.getItem("codev_splash_seen_codev") === "1") {
+        var ci = document.getElementById("codevIntro");
+        if (ci) ci.style.display = "none";
+      } else {
+        localStorage.setItem("codev_splash_seen_codev", "1");
+      }
+    } catch {}
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+  </script>
 
   <div class="bg-glow"></div>
 
@@ -83,6 +98,10 @@
       </ul>
 
       <div class="nav-right">
+        <button type="button" class="cd-install-btn" id="codevInstallBtn" hidden aria-label="Install CODEV">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          <span data-i18n="installApp">Install App</span>
+        </button>
         <div class="cd-account-wrap" id="cdAccountWrap">
           <button type="button" class="codev-auth-nav-btn" id="codevNavAuthBtn" aria-expanded="false" aria-label="Account Menu">
             <span class="codev-nav-av" id="codevNavAv"><i class="fa-solid fa-user"></i></span>
@@ -167,7 +186,7 @@
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num" data-i18n="statProductsNum">3+</div>
+        <div class="stat-num" data-i18n="statProductsNum">4+</div>
         <div class="stat-label" data-i18n="statProductsLabel">Live Web Products</div>
       </div>
       <div class="stat-card">
@@ -244,6 +263,89 @@
           </div>
           <a class="card-link" href="https://hamza-gamal.github.io/quran" target="_blank" rel="noopener noreferrer" data-i18n="prodQuranCta">Open Codev Quran →</a>
         </article>
+
+        <article class="card" data-category="utility">
+          <div>
+            <div class="card-icon"><img src="./logos/save.svg" alt="CodevSave Logo" /></div>
+            <h3 data-i18n="prodSaveTitle">CodevSave</h3>
+            <p data-i18n="prodSaveDesc">
+              Clean, ad-free media saver &amp; personal cloud library for downloading HD videos,
+              reels, music (MP3), and cover artwork cleanly across devices.
+            </p>
+            <div class="card-tags">
+              <span class="tag">MP4 &amp; MP3</span>
+              <span class="tag">Library</span>
+              <span class="tag">Cloud Sync</span>
+            </div>
+          </div>
+          <a class="card-link" href="https://hamza-gamal.github.io/save" target="_blank" rel="noopener noreferrer" data-i18n="prodSaveCta">Launch CodevSave →</a>
+        </article>
+      </div>
+
+      <!-- Interactive CODEV Studio Product Reel Showcase -->
+      <div class="cd-showcase" id="productShowcase">
+        <div class="cd-showcase-head">
+          <div>
+            <span class="cd-showcase-kicker" data-i18n="showcaseBadge">INTERACTIVE PRODUCT REEL</span>
+            <h3 class="cd-showcase-title" data-i18n="showcaseTitle">See CODEV Apps in Action</h3>
+          </div>
+          <div class="cd-showcase-tabs" id="showcaseTabs" role="tablist">
+            <button type="button" class="cd-sc-tab active" data-sc-app="note">Codev Note</button>
+            <button type="button" class="cd-sc-tab" data-sc-app="grid">Codev Grid</button>
+            <button type="button" class="cd-sc-tab" data-sc-app="quran">Codev Quran</button>
+            <button type="button" class="cd-sc-tab" data-sc-app="save">CodevSave</button>
+          </div>
+        </div>
+
+        <div class="cd-showcase-stage" id="showcaseStage" data-active-app="note">
+          <div class="cd-sc-chrome">
+            <span class="cd-sc-dots"><i></i><i></i><i></i></span>
+            <span class="cd-sc-url" id="showcaseUrl">hamza-gamal.github.io/note</span>
+            <button type="button" class="cd-sc-play-btn" id="showcasePlayBtn" aria-label="Pause reel">
+              <i class="fa-solid fa-pause" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="cd-sc-viewport">
+            <div class="cd-sc-scene active" data-sc-scene="note">
+              <div class="sc-note-mock">
+                <div class="sc-mock-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> Codev AI + Chat Mode</div>
+                <div class="sc-note-line w85"><span>## Sprint Roadmap</span> — Synced across every device</div>
+                <div class="sc-note-line w65"><strong>**Bold**</strong>, tables, voice memos &amp; media gallery</div>
+                <div class="sc-note-bubble">Clean Markdown notes &amp; instant Chat stream ✦</div>
+              </div>
+            </div>
+            <div class="cd-sc-scene" data-sc-scene="grid">
+              <div class="sc-grid-mock">
+                <div class="sc-mock-pill"><i class="fa-solid fa-table"></i> fx Formulas &amp; Codev AI</div>
+                <div class="sc-grid-row sc-grid-head"><span>Item</span><span>Budget</span><span>Actual</span><span>Status</span></div>
+                <div class="sc-grid-row"><span>Hosting</span><span>$120</span><span>$95</span><span class="sc-ok">Saved</span></div>
+                <div class="sc-grid-row"><span>Total</span><span class="sc-fx">=SUM(B2:B4)</span><span class="sc-fx">$410</span><span class="sc-ok">Live</span></div>
+              </div>
+            </div>
+            <div class="cd-sc-scene" data-sc-scene="quran">
+              <div class="sc-quran-mock">
+                <div class="sc-mock-pill"><i class="fa-solid fa-mosque"></i> Focus Mode &amp; Prayer Timer</div>
+                <div class="sc-quran-ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                <div class="sc-quran-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="cd-sc-scene" data-sc-scene="save">
+              <div class="sc-save-mock">
+                <div class="sc-mock-pill"><i class="fa-solid fa-cloud-arrow-down"></i> Ad-Free Saver</div>
+                <div class="sc-save-bar"><i class="fa-solid fa-link"></i><span>Paste YouTube, TikTok, or Reel link →</span><b>MP4 HD</b></div>
+                <div class="sc-save-meta"><span>No Watermark</span><span>•</span><span>320kbps MP3</span><span>•</span><span>Playlist Ready</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cd-sc-progress"><div class="cd-sc-progress-fill" id="showcaseProgressFill"></div></div>
+
+          <div class="cd-showcase-footer">
+            <p class="cd-sc-caption" id="showcaseCaption">Capture formatted notes, voice notes, tables, and media in one fast workspace.</p>
+            <a class="btn btn-secondary cd-sc-launch" id="showcaseLaunchBtn" href="https://hamza-gamal.github.io/note" target="_blank" rel="noopener noreferrer" data-i18n="showcaseLaunchCta">Open App ↗</a>
+          </div>
+        </div>
       </div>
     </section>
 

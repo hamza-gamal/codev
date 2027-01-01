@@ -12,8 +12,29 @@
   const FOUNDER_EMAILS = ["thehamzagamal@gmail.com"];
   const ACCEPTED_KEY = "hg_portfolio_auth_accepted_uid";
   const DECLINED_KEY = "hg_portfolio_sso_declined_uid";
+  const SSO_PROFILE_KEY = "codev_sso_profile";
   const CHUNK_CHAR_LIMIT = 520 * 1024;
   const resolvedMediaCache = new Map();
+
+  function writeSsoProfile(u) {
+    if (!u || !u.uid) return;
+    try {
+      localStorage.setItem(SSO_PROFILE_KEY, JSON.stringify({
+        uid: u.uid,
+        email: u.email || "",
+        displayName: u.displayName || "",
+        photoURL: u.photoURL || "",
+        updatedAt: Date.now()
+      }));
+    } catch {}
+  }
+
+  function readSsoProfile() {
+    try {
+      const raw = localStorage.getItem(SSO_PROFILE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
 
   let app = null;
   let auth = null;
@@ -56,11 +77,12 @@
   }
 
   function getPendingSsoUser() {
-    if (!rawUser) return null;
+    const candidate = rawUser || readSsoProfile();
+    if (!candidate || !candidate.uid) return null;
     const acc = localStorage.getItem(ACCEPTED_KEY);
     const dec = localStorage.getItem(DECLINED_KEY);
-    if (acc === rawUser.uid || dec === rawUser.uid) return null;
-    return rawUser;
+    if (acc === candidate.uid || dec === candidate.uid) return null;
+    return candidate;
   }
 
   async function refreshStaffRole(user) {
@@ -379,6 +401,7 @@
   if (auth) {
     auth.onAuthStateChanged(async (user) => {
       rawUser = user || null;
+      if (rawUser && localStorage.getItem(ACCEPTED_KEY) === rawUser.uid) writeSsoProfile(rawUser);
       await refreshStaffRole(rawUser);
       emitAuth();
     });
@@ -389,8 +412,23 @@
     getPendingSsoUser,
     isFounder: () => isFounder(getActiveUser()),
     isTeam: () => isTeamResponder(getActiveUser()),
-    acceptSso() { if (!rawUser) return; localStorage.setItem(ACCEPTED_KEY, rawUser.uid); localStorage.removeItem(DECLINED_KEY); emitAuth(); },
-    declineSso() { if (rawUser) localStorage.setItem(DECLINED_KEY, rawUser.uid); localStorage.removeItem(ACCEPTED_KEY); emitAuth(); },
+    acceptSso() {
+      const sso = getPendingSsoUser();
+      if (rawUser) {
+        localStorage.setItem(ACCEPTED_KEY, rawUser.uid);
+        localStorage.removeItem(DECLINED_KEY);
+        writeSsoProfile(rawUser);
+        emitAuth();
+        return;
+      }
+      if (sso?.email && auth) this.signInGoogle(sso.email).catch(() => {});
+    },
+    declineSso() {
+      const sso = getPendingSsoUser() || rawUser;
+      if (sso?.uid) localStorage.setItem(DECLINED_KEY, sso.uid);
+      localStorage.removeItem(ACCEPTED_KEY);
+      emitAuth();
+    },
     async signInGoogle(loginHint = "") {
       const p = new firebase.auth.GoogleAuthProvider();
       const params = { prompt: "select_account" };
