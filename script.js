@@ -487,27 +487,6 @@
     window.addEventListener('scroll', syncNavScroll, { passive: true });
   }
 
-  // PWA Install App trigger (visible when installable)
-  const codevInstallBtn = document.getElementById('codevInstallBtn');
-  let deferredInstallPrompt = null;
-  const isStandalonePwa = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    if (codevInstallBtn && !isStandalonePwa) codevInstallBtn.hidden = false;
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    if (codevInstallBtn) codevInstallBtn.hidden = true;
-  });
-  codevInstallBtn?.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    try { await deferredInstallPrompt.userChoice; } catch {}
-    deferredInstallPrompt = null;
-    codevInstallBtn.hidden = true;
-  });
-
   // Pure SVG Path-Morphing Intro: CODEV -> CV -> </> (only visible on first visit)
   const codevIntro = document.getElementById('codevIntro');
   if (codevIntro && codevIntro.style.display !== 'none') {

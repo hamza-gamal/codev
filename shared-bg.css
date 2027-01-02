@@ -1,0 +1,18 @@
+/* Canonical Shared CODEV & Portfolio Atmospheric Dark Crimson Background */
+:root {
+  --codev-shared-bg:
+    radial-gradient(920px 520px at 88% -8%, rgba(239, 68, 68, 0.11), transparent 62%),
+    radial-gradient(760px 440px at 8% 92%, rgba(220, 38, 38, 0.07), transparent 64%),
+    linear-gradient(180deg, #0b0d13 0%, #080a0f 55%, #050609 100%);
+  --codev-shared-solid: #080a0f;
+}
+
+html,
+body {
+  background-color: var(--codev-shared-solid);
+}
+
+body,
+.bg-glow {
+  background: var(--codev-shared-bg) fixed !important;
+}
