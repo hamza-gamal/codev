@@ -49,18 +49,18 @@
       prodTableDesc:
         'Smart interactive data grids with Excel-compatible formulas (fx), multi-cell selection, custom formatting, CSV/JSON export, and real-time cloud sync.',
       prodTableCta: 'Launch Codev Grid →',
-      prodNoteTitle: 'Codev Note',
+      prodNoteTitle: 'Codev Axis',
       prodNoteDesc:
-        'Modern notes workspace with Rich Markdown, Chat Mode, Media Library, Categories, Password Lock, and real-time cloud sync across all your devices.',
-      prodNoteCta: 'Launch Codev Note →',
+        'Your all-in-one personal workspace combining Notes, Media Saving, Phone Link, File Management, Reminders, Chat Mode, and cloud sync.',
+      prodNoteCta: 'Launch Codev Axis →',
       prodQuranTitle: 'Codev Quran',
       prodQuranDesc:
         'Serene Holy Quran platform for reading and listening with bookmarks, custom sleep audio playlists, search, and synced preferences.',
       prodQuranCta: 'Open Codev Quran →',
-      prodSaveTitle: 'CodevSave',
+      prodSaveTitle: 'Matrix AI',
       prodSaveDesc:
-        'Clean, ad-free media saver & personal cloud library for downloading HD videos, reels, music (MP3), and cover artwork cleanly across devices.',
-      prodSaveCta: 'Launch CodevSave →',
+        'Free hybrid AI workspace with Arabic & English intelligence, voice dictation, Ctrl+V image vision, Pinned threads, and deep CODEV sync.',
+      prodSaveCta: 'Launch Matrix AI →',
       installApp: 'Install App',
       showcaseBadge: 'INTERACTIVE PRODUCT REEL',
       showcaseTitle: 'See CODEV Apps in Action',
@@ -218,18 +218,18 @@
       prodTableDesc:
         'جداول ذكية تفاعلية تدعم معادلات Excel (fx) وتحديد عدة خلايا مع التخصيص والتصدير (CSV/JSON) والمزامنة السحابية اللحظية بين أجهزتك.',
       prodTableCta: 'تشغيل Codev Grid ←',
-      prodNoteTitle: 'Codev Note',
+      prodNoteTitle: 'Codev Axis',
       prodNoteDesc:
-        'مساحة ملاحظات حديثة تدعم تنسيق النصوص ووضع الدردشة ومكتبة الوسائط والتصنيفات والقفل والمزامنة اللحظية عبر كل أجهزتك.',
-      prodNoteCta: 'تشغيل Codev Note ←',
+        'محورك الشخصي المتكامل يجمع الملاحظات، حفظ الميديا، ربط الهاتف، إدارة الملفات، التذكيرات، ووضع الدردشة بمزامنة سحابية.',
+      prodNoteCta: 'تشغيل Codev Axis ←',
       prodQuranTitle: 'Codev Quran',
       prodQuranDesc:
         'منصة متكاملة للقرآن الكريم قراءة واستماعًا مع العلامات المرجعية وقوائم التشغيل الليلية والبحث السريع والمزامنة السحابية.',
       prodQuranCta: 'فتح Codev Quran ←',
-      prodSaveTitle: 'CodevSave',
+      prodSaveTitle: 'Matrix AI',
       prodSaveDesc:
-        'منصة نظيفة وخالية من الإعلانات لحفظ وتحميل الفيديوهات والريلز والصوتيات والصور بجودة عالية ومزامنتها عبر أجهزتك.',
-      prodSaveCta: 'تشغيل CodevSave ←',
+        'مساعد ذكاء اصطناعي مجاني هجين بالعربية والإنجليزية يدعم الإملاء الصوتي الحي، تحليل الصور بـ Ctrl+V، وتثبيت المحادثات.',
+      prodSaveCta: 'تشغيل Matrix AI ←',
       installApp: 'تثبيت التطبيق',
       showcaseBadge: 'عرض تفاعلي للمنتجات',
       showcaseTitle: 'شاهد تطبيقات CODEV أثناء العمل',
@@ -512,26 +512,26 @@
       note: {
         url: 'hamza-gamal.github.io/note',
         href: 'https://hamza-gamal.github.io/note',
-        en: 'Capture formatted notes, voice memos, tables, and media in one fast workspace.',
-        ar: 'دوّن ملاحظاتك بالتنسيق الكامل، التسجيلات الصوتية، الجداول، والوسائط في مساحة سريعة ومتزامنة.'
+        en: 'Your all-in-one personal workspace for Notes, Media Saving, Phone Link, Files & Reminders.',
+        ar: 'محورك الشخصي المتكامل للملاحظات، حفظ الميديا، ربط الهاتف، إدارة الملفات، والتذكيرات.'
       },
       grid: {
         url: 'hamza-gamal.github.io/table',
         href: 'https://hamza-gamal.github.io/table',
-        en: 'Interactive Excel-style grids with live =SUM() formulas and built-in Codev AI Copilot.',
-        ar: 'جداول تفاعلية تدعم معادلات Excel الحية مع مساعد Codev AI المدمج لبناء الجداول تلقائيًا.'
+        en: 'Interactive Excel-style grids with live =SUM() formulas, time alarms & built-in Matrix AI.',
+        ar: 'جداول تفاعلية تدعم معادلات Excel الحية ومنبهات الوقت مع مساعد Matrix AI المدمج.'
       },
       quran: {
         url: 'hamza-gamal.github.io/quran',
         href: 'https://hamza-gamal.github.io/quran',
-        en: 'Distraction-free Holy Quran reading & audio listening with focus mode and prayer timer.',
-        ar: 'منصة هادئة للقرآن الكريم قراءةً واستماعًا مع وضع التركيز ومؤقت الصلاة القادمة.'
+        en: 'Distraction-free Holy Quran reading & audio listening with draggable mini player & prayer timer.',
+        ar: 'منصة هادئة للقرآن الكريم قراءةً واستماعًا مع شريط تشغيل قابل للسحب ومؤقت الصلاة.'
       },
       save: {
-        url: 'hamza-gamal.github.io/save',
-        href: 'https://hamza-gamal.github.io/save',
-        en: 'Clean, ad-free downloader to save HD videos, reels, and MP3 tracks across your devices.',
-        ar: 'منصة نظيفة بلا إعلانات لحفظ وتحميل الفيديوهات والريلز والصوتيات بجودة عالية عبر أجهزتك.'
+        url: 'hamza-gamal.github.io/matrix',
+        href: 'https://hamza-gamal.github.io/matrix',
+        en: 'Free hybrid AI workspace with Arabic/English clarity, voice dictation & Ctrl+V image vision.',
+        ar: 'مساعد ذكاء اصطناعي مجاني هجين بالعربية والإنجليزية مع الإملاء الصوتي وتحليل الصور.'
       }
     };
 
