@@ -1,4 +1,4 @@
-const CACHE_NAME = "codev-hub-v2";
+const CACHE_NAME = "codev-hub-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

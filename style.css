@@ -440,8 +440,14 @@ button, input, textarea, select {
 }
 .cd-sc-caption { margin: 0; font-size: 13.5px; color: var(--muted); flex: 1; min-width: 200px; }
 
-.nav-cta {
-  padding: 9px 18px;
+.nav-links a.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 20px;
+  white-space: nowrap;
+  line-height: 1;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
   color: #fff !important;
@@ -2220,7 +2226,11 @@ html[dir="rtl"] .join-slot-title {
   [data-theme="light"] .nav-links a.active {
     background: rgba(15, 23, 42, 0.05);
   }
-  .nav-cta {
+  .nav-links a.nav-cta {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
     text-align: center;
     margin-top: 6px;
   }
